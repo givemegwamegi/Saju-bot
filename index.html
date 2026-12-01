@@ -817,7 +817,115 @@ select { -webkit-appearance: none; appearance: none; background-image: linear-gr
   .chat-actions .ca-s { display: inline; }
 }
 
+/* ---------------- 기기 잠금 (4자리 PIN) ---------------- */
+/* PIN이 있으면 첫 페인트 전에 html.pin-locked가 붙는다. 잠금 화면 뒤의 본문·시트는
+   아예 그리지도 않고(visibility: hidden), 잠금 화면만 전체 화면으로 덮는다. */
+html.pin-locked .app,
+html.pin-locked .onboard,
+html.pin-locked .sheet,
+html.pin-locked .sheet-mask,
+html.pin-locked .toast { visibility: hidden !important; }
+
+.pin-lock {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: calc(24px + var(--safe-t)) 18px calc(20px + var(--safe-b));
+  background:
+    radial-gradient(90% 55% at 50% 0%, rgba(41, 88, 180, .38) 0%, rgba(6, 10, 20, 0) 62%),
+    radial-gradient(70% 40% at 100% 100%, rgba(217, 184, 114, .10) 0%, rgba(6, 10, 20, 0) 60%),
+    linear-gradient(180deg, #080d1a 0%, #05080f 55%, #04060c 100%);
+  opacity: 0;
+  transition: opacity .18s var(--ease);
+}
+.pin-lock[hidden] { display: none !important; }
+.pin-lock.on { opacity: 1; }
+.pin-lock-in {
+  width: 100%; max-width: 330px; margin: auto;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+}
+.pin-av {
+  width: 76px; height: 76px; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 32% 26%, #6ea6ff 0%, #2b5bb5 42%, #12203f 100%);
+  border: 1px solid rgba(140, 190, 255, .55);
+  box-shadow: 0 0 0 4px rgba(77, 140, 255, .10), 0 0 26px rgba(77, 140, 255, .34), 0 0 0 5px rgba(217, 184, 114, .18);
+}
+.pin-av img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
+.pin-lock h1 {
+  margin: 13px 0 0; font-size: 20px; letter-spacing: -.3px;
+  display: flex; align-items: baseline; gap: 6px;
+}
+.pin-lock h1 span { font-size: 11px; color: var(--muted2); font-weight: 400; letter-spacing: .6px; }
+.pin-sub { margin: 6px 0 18px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.pin-dots { display: flex; gap: 14px; margin-bottom: 10px; }
+.pin-dots i {
+  width: 13px; height: 13px; border-radius: 50%;
+  border: 1px solid rgba(140, 170, 230, .5);
+  background: rgba(255, 255, 255, .04);
+  transition: .14s var(--ease);
+}
+.pin-dots i.on {
+  background: var(--gold); border-color: rgba(240, 212, 154, .9);
+  box-shadow: 0 0 12px rgba(217, 184, 114, .8);
+  transform: scale(1.08);
+}
+.pin-dots.shake { animation: pinshake .3s ease; }
+@keyframes pinshake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  75% { transform: translateX(7px); }
+}
+.pin-msg { min-height: 20px; font-size: 12.5px; line-height: 1.5; color: var(--muted2); margin-bottom: 12px; }
+.pin-msg.bad { color: #f0a0a8; }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 288px; }
+.pin-pad button {
+  height: 58px; border-radius: 16px;
+  border: 1px solid rgba(140, 170, 230, .18);
+  background: linear-gradient(180deg, rgba(24, 38, 70, .92), rgba(14, 23, 43, .92));
+  color: var(--text); font-size: 22px; font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition: .12s var(--ease);
+}
+.pin-pad button:active { transform: scale(.95); background: rgba(77, 140, 255, .24); border-color: rgba(140, 190, 255, .6); }
+.pin-pad .pk-del { font-size: 12.5px; font-weight: 400; color: var(--muted); letter-spacing: .2px; }
+.pin-pad .pk-blank { visibility: hidden; pointer-events: none; }
+.pin-fine { font-size: 10.5px; color: var(--muted2); line-height: 1.55; margin-top: 16px; max-width: 286px; }
+@media (max-height: 660px) {
+  .pin-av { width: 58px; height: 58px; }
+  .pin-lock h1 { font-size: 18px; margin-top: 9px; }
+  .pin-sub { margin-bottom: 12px; }
+  .pin-dots { margin-bottom: 6px; }
+  .pin-msg { margin-bottom: 8px; }
+  .pin-pad button { height: 48px; border-radius: 14px; font-size: 20px; }
+  .pin-fine { margin-top: 10px; }
+}
+
+/* 설정 시트 안 PIN 관리 */
+#pinGroup .pin-state { margin-bottom: 9px; }
+#pinGroup .pin-state b { font-size: 13px; }
+.pin-flow {
+  margin-top: 10px; padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(77, 140, 255, .22);
+  background: rgba(77, 140, 255, .06);
+}
+.pin-flow-lbl { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; letter-spacing: .3px; }
+#pinInput {
+  font-size: 16px; letter-spacing: 9px; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#pinFlowMsg { min-height: 16px; margin-top: 6px; }
+#pinFlowMsg.bad { color: #f09098; }
+
+
 </style>
+<script>
+/* 기기 잠금: 본문이 한 프레임이라도 그려지기 전에 잠금 상태를 표시한다.
+ * PIN이 저장돼 있으면 html.pin-locked가 붙어 .app·온보딩·시트가 숨는다(style.css). */
+try { if (localStorage.getItem('sujab.pin.v1')) document.documentElement.classList.add('pin-locked'); } catch (e) { }
+</script>
 </head>
 <body>
 <div class="app" id="app">
@@ -1018,6 +1126,32 @@ select { -webkit-appearance: none; appearance: none; background-image: linear-gr
         </div>
       </div>
 
+      <div class="set-group" id="pinGroup">
+        <h3>앱 잠금 (4자리 PIN)</h3>
+        <p class="desc">이 기기(지금 쓰는 브라우저와 홈 화면 앱)에만 저장됩니다. Safari와 홈 화면 앱은 저장 공간이 따로라 각각 설정해야 합니다.</p>
+        <div class="list-item pin-state">
+          <div class="li-main">
+            <b id="pinStateTitle">잠금 꺼짐</b>
+            <div id="pinStateDesc">이 기기에서는 PIN 없이 바로 열려.</div>
+          </div>
+        </div>
+        <div class="btn-row" id="pinBtns">
+          <button class="btn sm ghost" id="pinSetBtn" type="button">4자리 PIN 설정</button>
+          <button class="btn sm ghost" id="pinChangeBtn" type="button" hidden>PIN 변경</button>
+          <button class="btn sm danger" id="pinRemoveBtn" type="button" hidden>PIN 해제</button>
+        </div>
+        <div class="pin-flow" id="pinFlow" hidden>
+          <label class="pin-flow-lbl" id="pinFlowLabel" for="pinInput">새 PIN 4자리</label>
+          <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="PIN 4자리">
+          <div class="tiny" id="pinFlowMsg" role="status" aria-live="polite"></div>
+          <div class="btn-row" style="margin-top:8px">
+            <button class="btn sm ghost" id="pinCancel" type="button">취소</button>
+            <button class="btn sm primary" id="pinNext" type="button">확인</button>
+          </div>
+        </div>
+        <div class="tiny" style="margin-top:8px">PIN은 원문 대신 해시로만 저장돼. 설정의 전체 초기화를 하면 이 기기의 PIN도 함께 풀려.</div>
+      </div>
+
       <div class="set-group">
         <h3>데이터</h3>
         <div id="setProfileList"></div>
@@ -1051,6 +1185,32 @@ select { -webkit-appearance: none; appearance: none; background-image: linear-gr
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- ===================== 기기 잠금 (4자리 PIN) ===================== -->
+<div class="pin-lock" id="pinLock" role="dialog" aria-modal="true" aria-labelledby="pinTitle" hidden>
+  <div class="pin-lock-in">
+    <div class="pin-av"><img src="./assets/profile.jpg" alt="장영휘"></div>
+    <h1 id="pinTitle">장영휘 <span>張永輝</span></h1>
+    <p class="pin-sub">이 기기에 걸린 잠금이야.<br>네 자리만 눌러.</p>
+    <div class="pin-dots" id="pinDots" aria-label="입력한 자리"><i></i><i></i><i></i><i></i></div>
+    <div class="pin-msg" id="pinMsg" role="status" aria-live="polite"></div>
+    <div class="pin-pad" id="pinPad">
+      <button type="button" data-k="1">1</button>
+      <button type="button" data-k="2">2</button>
+      <button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button>
+      <button type="button" data-k="5">5</button>
+      <button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button>
+      <button type="button" data-k="8">8</button>
+      <button type="button" data-k="9">9</button>
+      <span class="pk-blank" aria-hidden="true"></span>
+      <button type="button" data-k="0">0</button>
+      <button type="button" class="pk-del" data-k="del" aria-label="지우기">지우기</button>
+    </div>
+    <div class="pin-fine">PIN을 잊으면 이 브라우저의 사이트 데이터를 지워야 다시 열 수 있어. 적어 두는 게 좋아.</div>
+  </div>
+</div>
 
 <script>
 /*! lunar-javascript v1.7.8 | MIT License | https://github.com/6tail/lunar-javascript
@@ -10557,7 +10717,8 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     profiles: 'sujab.profiles.v1',
     settings: 'sujab.settings.v1',
     chats: 'sujab.chats.v1',
-    ui: 'sujab.ui.v1'
+    ui: 'sujab.ui.v1',
+    pin: 'sujab.pin.v1'
   };
 
   /* ============ 상태 ============ */
@@ -10636,6 +10797,122 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
   function saveSettings() { localStorage.setItem(STORE.settings, JSON.stringify(state.settings)); }
   function saveChats() { localStorage.setItem(STORE.chats, JSON.stringify(state.chats)); }
   function saveUi() { localStorage.setItem(STORE.ui, JSON.stringify({ activeProfileId: state.ui.activeProfileId, partnerId: state.ui.partnerId, tab: state.ui.tab })); }
+
+  /* ============ 기기 잠금 (4자리 PIN) ============
+   * 서버 없이 이 브라우저(localStorage)에만 저장한다. PIN 원문은 남기지 않고,
+   * 기기마다 새로 만든 salt와 함께 여러 번 섞은 해시만 둔다.
+   * 4자리는 경우의 수가 10,000개뿐이라 이건 '남이 폰을 집어 들었을 때' 막는 잠금이지
+   * 암호학적 보호가 아니다. PIN을 잊으면 되살릴 방법이 없고, 브라우저 데이터를 지워야 한다. */
+  function loadPin() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(STORE.pin) || 'null');
+      if (raw && typeof raw.h === 'string' && raw.h && typeof raw.s === 'string') return raw;
+    } catch (e) { }
+    return null;
+  }
+  function pinHash(pin, salt) {
+    var s = String(salt) + '|' + String(pin) + '|sujab';
+    var h = 0x811c9dc5, g = 0x9e3779b9;
+    for (var r = 0; r < 96; r++) {
+      for (var i = 0; i < s.length; i++) {
+        var c = s.charCodeAt(i);
+        h = Math.imul(h ^ (c + r), 16777619) >>> 0;
+        g = Math.imul(g + c + r, 2246822519) >>> 0;
+      }
+      s = ('0000000' + h.toString(16)).slice(-8) + ('0000000' + g.toString(16)).slice(-8);
+    }
+    return s;
+  }
+  function pinSalt() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+  }
+  function hasPin() { return !!loadPin(); }
+  function savePin(pin) {
+    var salt = pinSalt();
+    localStorage.setItem(STORE.pin, JSON.stringify({ v: 1, s: salt, h: pinHash(pin, salt), at: Date.now() }));
+  }
+  function checkPin(pin) {
+    var p = loadPin();
+    if (!p) return true;
+    return pinHash(String(pin), p.s) === p.h;
+  }
+  function removePin() { localStorage.removeItem(STORE.pin); }
+
+  /* 잠금 화면 */
+  var pinBuf = '';
+  var pinBusy = false;
+  var pinLocked = false;
+  var pinHeld = false;   // 잠금 때문에 초기 렌더를 미뤄 둔 상태
+
+  function lockScreen() {
+    pinLocked = true;
+    pinHeld = true;
+    pinBuf = '';
+    pinBusy = false;
+    document.documentElement.classList.add('pin-locked');
+    $('pinLock').hidden = false;
+    $('pinLock').classList.add('on');
+    renderPinDots();
+    setPinMsg('');
+  }
+  function unlockScreen() {
+    pinLocked = false;
+    pinBusy = false;
+    pinBuf = '';
+    document.documentElement.classList.remove('pin-locked');
+    $('pinLock').classList.remove('on');
+    $('pinLock').hidden = true;
+    if (pinHeld) { pinHeld = false; afterUnlock(); }
+  }
+  function renderPinDots() {
+    var dots = $('pinDots').children;
+    for (var i = 0; i < dots.length; i++) dots[i].className = i < pinBuf.length ? 'on' : '';
+  }
+  function setPinMsg(text, bad) {
+    var el = $('pinMsg');
+    el.textContent = text || '';
+    el.classList.toggle('bad', !!bad);
+  }
+  function pinPress(k) {
+    if (!pinLocked || pinBusy) return;
+    if (k === 'del') {
+      pinBuf = pinBuf.slice(0, -1);
+      renderPinDots();
+      if ($('pinMsg').textContent) setPinMsg('');
+      return;
+    }
+    if (!/^[0-9]$/.test(k) || pinBuf.length >= 4) return;
+    if ($('pinMsg').textContent) setPinMsg('');
+    pinBuf += k;
+    renderPinDots();
+    if (pinBuf.length < 4) return;
+    pinBusy = true;
+    var entered = pinBuf;
+    setTimeout(function () {
+      if (checkPin(entered)) { setPinMsg('열렸어. 들어와.'); unlockScreen(); return; }
+      setPinMsg('암호가 틀렸어. 다시 눌러 봐.', true);
+      $('pinDots').classList.add('shake');
+      setTimeout(function () {
+        pinBuf = '';
+        renderPinDots();
+        $('pinDots').classList.remove('shake');
+        pinBusy = false;
+      }, 340);
+    }, 90);
+  }
+  function bindPinPad() {
+    $('pinPad').querySelectorAll('[data-k]').forEach(function (b) {
+      b.addEventListener('click', function () { pinPress(b.getAttribute('data-k')); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!pinLocked) return;
+      if (e.key === 'Backspace') { e.preventDefault(); pinPress('del'); return; }
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); pinPress(e.key); }
+    });
+  }
+
+  /* 설정 시트의 PIN 관리 */
+  var pinFlow = null;  // { action: 'set'|'change'|'remove', step: 'current'|'new'|'confirm', first }
 
   /* ============ 유틸 ============ */
   function $(id) { return document.getElementById(id); }
@@ -11874,6 +12151,11 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
   /* ============ 설정 시트 ============ */
   function openSettings() {
     var s = state.settings;
+    pinFlow = null;
+    $('pinFlow').hidden = true;
+    $('pinBtns').hidden = false;
+    $('pinInput').value = '';
+    renderPinState();
     $('setHonorific').value = s.honorific || '';
     $('setPersona').value = s.persona || DEFAULT_PERSONA;
     $('setExamples').value = s.examples || '';
@@ -11916,6 +12198,80 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
       });
     });
   }
+  function renderPinState() {
+    var on = hasPin();
+    $('pinStateTitle').textContent = on ? '잠금 켜짐' : '잠금 꺼짐';
+    $('pinStateDesc').textContent = on ? '이 기기에서는 앱을 열 때마다 PIN 4자리를 물어.' : '이 기기에서는 PIN 없이 바로 열려.';
+    $('pinSetBtn').hidden = on;
+    $('pinChangeBtn').hidden = !on;
+    $('pinRemoveBtn').hidden = !on;
+  }
+  function renderPinStepLabel() {
+    $('pinFlowLabel').textContent = pinFlow && pinFlow.step === 'current' ? '지금 PIN 4자리'
+      : pinFlow && pinFlow.step === 'confirm' ? '새 PIN 한 번 더' : '새 PIN 4자리';
+  }
+  function pinFlowMsg(text, bad) {
+    var el = $('pinFlowMsg');
+    el.textContent = text || '';
+    el.classList.toggle('bad', !!bad);
+  }
+  function startPinFlow(action) {
+    pinFlow = { action: action, step: action === 'set' ? 'new' : 'current', first: '' };
+    $('pinFlow').hidden = false;
+    $('pinBtns').hidden = true;
+    $('pinInput').value = '';
+    pinFlowMsg('');
+    renderPinStepLabel();
+    try { $('pinInput').focus(); } catch (e) { }
+  }
+  function cancelPinFlow() {
+    pinFlow = null;
+    $('pinFlow').hidden = true;
+    $('pinBtns').hidden = false;
+    $('pinInput').value = '';
+    pinFlowMsg('');
+  }
+  function pinFlowNext() {
+    if (!pinFlow) return;
+    var v = ($('pinInput').value || '').trim();
+    if (!/^[0-9]{4}$/.test(v)) { pinFlowMsg('숫자 네 자리를 눌러 줘.', true); return; }
+    if (pinFlow.step === 'current') {
+      if (!checkPin(v)) { pinFlowMsg('지금 PIN이 안 맞아.', true); $('pinInput').value = ''; return; }
+      if (pinFlow.action === 'remove') {
+        removePin();
+        cancelPinFlow();
+        renderPinState();
+        toast('이 기기의 잠금을 풀었다');
+        return;
+      }
+      pinFlow.step = 'new';
+      $('pinInput').value = '';
+      pinFlowMsg('');
+      renderPinStepLabel();
+      return;
+    }
+    if (pinFlow.step === 'new') {
+      pinFlow.first = v;
+      pinFlow.step = 'confirm';
+      $('pinInput').value = '';
+      pinFlowMsg('');
+      renderPinStepLabel();
+      return;
+    }
+    if (v !== pinFlow.first) {
+      pinFlow.step = 'new';
+      pinFlow.first = '';
+      $('pinInput').value = '';
+      pinFlowMsg('두 번이 서로 달라. 처음부터 다시 눌러 줘.', true);
+      renderPinStepLabel();
+      return;
+    }
+    savePin(v);
+    cancelPinFlow();
+    renderPinState();
+    toast('이 기기에 잠금을 걸었다');
+  }
+
   function collectSettings() {
     var s = state.settings;
     s.honorific = $('setHonorific').value.trim() || '사용자';
@@ -11996,6 +12352,19 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
         out.style.color = '#f09098';
       }
     });
+    // 앱 잠금 (4자리 PIN)
+    $('pinSetBtn').addEventListener('click', function () { startPinFlow('set'); });
+    $('pinChangeBtn').addEventListener('click', function () { startPinFlow('change'); });
+    $('pinRemoveBtn').addEventListener('click', function () { startPinFlow('remove'); });
+    $('pinCancel').addEventListener('click', function () { cancelPinFlow(); renderPinState(); });
+    $('pinNext').addEventListener('click', pinFlowNext);
+    $('pinInput').addEventListener('input', function () {
+      this.value = String(this.value || '').replace(/[^0-9]/g, '').slice(0, 4);
+    });
+    $('pinInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); pinFlowNext(); }
+    });
+
     $('setClearChat').addEventListener('click', function () {
       if (!confirm('이 프로필의 상담 기록을 지울까?')) return;
       state.chats = {};
@@ -12007,6 +12376,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
       localStorage.removeItem(STORE.settings);
       localStorage.removeItem(STORE.chats);
       localStorage.removeItem(STORE.ui);
+      localStorage.removeItem(STORE.pin);
       location.reload();
     });
 
@@ -12117,15 +12487,20 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
   }
 
   /* ============ 시작 ============ */
-  function init() {
-    load();
-    bindEvents();
+  function afterUnlock() {
     if (!state.profiles.length) {
       $('onboard').classList.add('on');
     }
     renderAll();
     switchTab(state.ui.tab || 'chart');
     autoGrow();
+  }
+  function init() {
+    load();
+    bindEvents();
+    bindPinPad();
+    if (hasPin()) { lockScreen(); return; }  // 잠금이 걸려 있으면 풀릴 때까지 본문을 그리지 않는다
+    afterUnlock();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

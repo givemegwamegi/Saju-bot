@@ -443,6 +443,67 @@ a { color: var(--blue); text-decoration: none; }
 .msg-tools button:active { background: rgba(77, 140, 255, .18); }
 .msg-tools button.del { color: #c8a4aa; border-color: rgba(220, 130, 140, .2); }
 .msg-tools button.del:active { background: rgba(200, 70, 90, .22); }
+
+/* ---------------- 부적 카드 ---------------- */
+/* 오마모리·포토카드 감성의 푸른 부적. 노란 종이·붉은 한자가 아니라 창룡 블루·딥네이비·은은한 금. */
+.msg.ai .bubble.has-talis { width: auto; max-width: 100%; }
+.talis {
+  position: relative; width: 246px; max-width: 100%;
+  margin: 11px 0 2px; padding: 13px 14px 12px; border-radius: 20px;
+  display: flex; flex-direction: column; overflow: hidden;
+  white-space: normal; text-align: left; font-size: 12px; line-height: 1.45; color: #eaf2ff;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(120, 180, 255, .42), rgba(120, 180, 255, 0) 62%),
+    linear-gradient(165deg, #17376c 0%, #0f2750 46%, #081329 100%);
+  border: 1px solid rgba(150, 190, 255, .30);
+  box-shadow: inset 0 0 0 1px rgba(217, 184, 114, .16), 0 12px 24px -14px rgba(0, 0, 0, .85);
+}
+.talis[data-theme="sleep"] { background: radial-gradient(120% 70% at 50% -10%, rgba(120, 180, 255, .44), rgba(120, 180, 255, 0) 62%), linear-gradient(165deg, #1b3f76 0%, #102a54 46%, #070f22 100%); }
+.talis[data-theme="exam"] { background: radial-gradient(120% 70% at 50% -10%, rgba(140, 190, 255, .48), rgba(140, 190, 255, 0) 62%), linear-gradient(165deg, #1d4a86 0%, #12315f 46%, #070f22 100%); }
+.talis[data-theme="money"] { background: radial-gradient(120% 70% at 50% -10%, rgba(150, 200, 255, .36), rgba(150, 200, 255, 0) 62%), linear-gradient(165deg, #174a6b 0%, #0f2f4e 46%, #06121f 100%); }
+.talis[data-theme="love"] { background: radial-gradient(120% 70% at 50% -10%, rgba(150, 160, 255, .42), rgba(150, 160, 255, 0) 62%), linear-gradient(165deg, #26336f 0%, #16204e 46%, #0a1029 100%); }
+.talis[data-theme="ward"] { background: radial-gradient(120% 70% at 50% -10%, rgba(140, 180, 255, .32), rgba(140, 180, 255, 0) 62%), linear-gradient(165deg, #1a3560 0%, #102546 46%, #060d1e 100%); }
+.talis[data-theme="calm"] { background: radial-gradient(120% 70% at 50% -10%, rgba(120, 180, 255, .40), rgba(120, 180, 255, 0) 62%), linear-gradient(165deg, #183b70 0%, #0f2750 46%, #081329 100%); }
+.talis::after {
+  content: ''; position: absolute; inset: 6px; border-radius: 15px;
+  border: 1px dashed rgba(190, 215, 255, .16); pointer-events: none;
+}
+.tal-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tal-mark {
+  position: absolute; right: -34px; top: 26%; font-family: 'Noto Serif KR', serif;
+  font-size: 102px; line-height: 1; color: rgba(190, 215, 255, .065); pointer-events: none;
+}
+.tal-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.tal-brand { font-size: 8.5px; letter-spacing: 1.3px; color: rgba(217, 184, 114, .95); white-space: nowrap; }
+.tal-el {
+  font-size: 8.5px; letter-spacing: .5px; color: #c7dcff; white-space: nowrap;
+  border: 1px solid rgba(160, 200, 255, .34); background: rgba(120, 170, 255, .16);
+  border-radius: 999px; padding: 2px 7px;
+}
+.tal-title {
+  position: relative; margin-top: 34px; font-family: 'Noto Serif KR', serif;
+  font-size: 19px; font-weight: 700; letter-spacing: .8px; color: #fff;
+  text-shadow: 0 0 14px rgba(120, 180, 255, .55);
+}
+.tal-hanja { position: relative; margin-top: 2px; font-family: 'Noto Serif KR', serif; font-size: 11px; letter-spacing: 4.5px; color: var(--gold); }
+.tal-wish { position: relative; margin-top: 9px; font-size: 11px; color: #cfe0ff; }
+.tal-scene { position: relative; margin-top: 13px; }
+.tal-scene-svg { display: block; width: 100%; height: 56px; }
+.tal-bless { position: relative; margin-top: 13px; font-size: 10.5px; line-height: 1.5; color: #a9c4f5; }
+.tal-foot { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.tal-seal {
+  font-family: 'Noto Serif KR', serif; font-size: 9px; letter-spacing: .8px; color: #f3dcae;
+  border: 1px solid rgba(217, 184, 114, .6); border-radius: 5px; padding: 3px 5px; transform: rotate(-4deg);
+}
+.tal-seal i { font-style: normal; color: #e0a44c; }
+.tal-no { font-size: 8px; line-height: 1.35; letter-spacing: .5px; color: rgba(190, 215, 255, .65); text-align: right; }
+.tal-save {
+  position: relative; margin-top: 10px; padding: 6px 0; border-radius: 9px;
+  font-size: 11px; color: #dbe8ff;
+  border: 1px solid rgba(160, 200, 255, .35); background: rgba(120, 170, 255, .16);
+  transition: .16s var(--ease);
+}
+.tal-save:active { transform: scale(.98); background: rgba(120, 170, 255, .30); }
 .msg-tag {
   display: inline-block; font-size: 10px; letter-spacing: .6px; color: var(--gold);
   border: 1px solid rgba(217, 184, 114, .3); border-radius: 5px;
@@ -950,6 +1011,7 @@ try { if (localStorage.getItem('sujab.pin.v1')) document.documentElement.classLi
     <div class="chat-toolbar-wrap">
     <div class="chat-toolbar" id="quickBar">
       <button class="qchip" data-q="오늘의 운세">오늘의 운세</button>
+      <button class="qchip" data-q="부적 써줘">부적 써줘</button>
       <button class="qchip" data-q="연애·재회">연애 · 재회</button>
       <button class="qchip" data-q="상대방과 궁합">상대방과 궁합</button>
       <button class="qchip" data-q="재물·직업운">재물 · 직업운</button>
@@ -11281,7 +11343,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
       html += aiBubble('왔네. 사주는 다 봐 뒀어. 뭐 궁금한지 말해 봐.');
     } else {
       msgs.forEach(function (m, i) {
-        html += m.role === 'user' ? userBubble(m.content, i) : aiBubble(m.content, m.sample && !m.error, i, false, isRestBubble(m));
+        html += m.role === 'user' ? userBubble(m.content, i) : aiBubble(m.content, m.sample && !m.error, i, false, isRestBubble(m), m.talis);
       });
     }
     if (state.streaming) html += aiBubble('<span class="typing"><i></i><i></i><i></i></span>' +
@@ -11289,6 +11351,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     box.innerHTML = html;
     box.scrollTop = box.scrollHeight;
     bindMsgTools();
+    bindTalisSaves();
     renderBanner();
     renderChatCtx();
   }
@@ -11299,12 +11362,14 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     if (!m || !m.error || m.abort) return false;
     return m.content !== '전송을 멈췄다.';
   }
-  function aiBubble(text, isSample, idx, raw, isRest) {
+  function aiBubble(text, isSample, idx, raw, isRest, talis) {
+    var cls = 'bubble' + (isRest ? ' err' : '') + (talis ? ' has-talis' : '');
     return '<div class="msg ai"><div class="msg-av"><img src="./assets/profile.jpg" alt="장영휘"></div><div>' +
       (isSample ? '<span class="msg-tag">샘플 미리보기</span>' : '') +
-      '<div class="bubble' + (isRest ? ' err' : '') + '" data-idx="' + (idx == null ? '' : idx) + '">' +
+      '<div class="' + cls + '" data-idx="' + (idx == null ? '' : idx) + '">' +
       (isRest ? '<img class="err-img" src="./assets/resting-tteok.jpg" alt="꿀떡 먹으며 잠시 쉬는 장영휘">' : '') +
-      (raw ? text : md(text)) + '</div>' +
+      (raw ? text : md(text)) +
+      (talis ? talismanCardHTML(talis, idx) : '') + '</div>' +
       (idx == null || idx < 0 ? '' : msgTools(idx, 'ai')) +
       '</div></div>';
   }
@@ -11469,7 +11534,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     if (state.settings.mode === 'groq') return '';
     return ex.slice(0, EXAMPLES_MAX_CHARS);
   }
-  function buildSystemPrompt(profile, partnerId) {
+  function buildSystemPrompt(profile, partnerId, withTalisman) {
     var r = chartOf(profile);
     if (!r || r.error) return null;
     var c = r.chart;
@@ -11523,6 +11588,16 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     out.push('6. 용신은 억부(일간 강약)와 조후(월령 한·난·조·습)를 나눠 보고 격국·합충으로 검증한 뒤 종합해 정한다.');
     out.push('7. 앞서 추천한 색·개운법이 어긋나면 변명 말고 “그때 잘못 짚었다”고 인정하고 바로잡는다.');
     out.push('8. 판단 과정은 나열하지 말고 결론과 근거만 말한다. 서식·행동 지문·이모지 금지, 반말.');
+    // 부적을 청한 턴에서만 붙인다(평소 상담 프롬프트 길이, 특히 Groq TPM 8,000 예산을 건드리지 않으려고).
+    if (withTalisman) {
+      out.push('');
+      out.push('# 부적');
+      if (state.settings.mode === 'groq') {
+        out.push('부적 청하면 답 끝에 [[TALISMAN:{"theme":"수면·시험·재물·연애·액막이·평온","title":"이름","hanja":"한자4","wish":"소원","blessing":"주문","element":"오행"}]] 붙이고 읽지 마.');
+      } else {
+        out.push('부적을 청했으면 답변 맨 끝에 [[TALISMAN:{"theme":"수면|시험|재물|연애|액막이|평온","title":"부적 이름","hanja":"한자 넉 자","wish":"소원 한 줄","blessing":"네가 건 주문 한 줄","element":"목·화·토·금·수 중 하나"}]] 한 줄을 붙인다. 태그는 말로 읽지 않고 본문에 두지 않는다. 부적은 원국의 오행과 청한 사연에 맞춰 고르고, 카드는 앱이 그린다.');
+      }
+    }
     return out.join('\n');
   }
 
@@ -11676,7 +11751,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     // 보정 블록까지 붙은 system 프롬프트가 약 5800토큰이라 2600을 선언하면 8400토큰이 되어 세션 첫 요청이 413으로 떨어지고,
     // 축소 경로(max_tokens 1200)로 내려가 답이 오히려 짧아진다. 그래서 Groq만 2000으로 잡아 8000 안에 들어오게 한다.
     // 4000·3200은 프롬프트와 합치면 9800·9000토큰이라 매번 413이다(짧은 답변의 원인은 max_tokens가 아니라 말투 보정 블록의 문장 수 제한이었다).
-    var historyLimit = 12, maxTokens = cfg.mode === 'groq' ? 2000 : 2600;
+    var historyLimit = 12, maxTokens = cfg.mode === 'groq' ? (cfg.talis ? 1900 : 2000) : 2600;
     // Groq(gpt-oss)는 temperature 0.95에서 일반 AI 상담사 말투로 풀린다. 0.75로 낮춰
     // 시스템 프롬프트의 단호한 톤(반말 명령조·직설)에 단단히 고정한다. 다른 모드는 기존 0.95 그대로.
     var temperature = cfg.mode === 'groq' ? 0.75 : 0.95;
@@ -11860,17 +11935,25 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
 
     var history = buildHistory(msgs);
     var answer = '';
+    // 부적을 청했는지 먼저 본다. 청했으면 카드 데이터를 미리 만들고, AI가 태그를 냈으면 그 값으로 다시 만든다.
+    var cr = chartOf(p);
+    var wantsTalis = wantsTalisman(text);
+    var talis = wantsTalis && cr && cr.chart ? buildTalisman(null, text, cr.chart, msgs) : null;
+    // 부적 턴에는 시스템 프롬프트가 141자 길어지므로, Groq 무료 TPM 8,000을 넘지 않게 답변 상한을 1900으로 낮춘다.
+    if (wantsTalis) cfg.talis = true;
     try {
       if (!hasKey) {
         await sleep(520);
-        answer = sampleAnswer(text, p, state.chatPartnerId);
-        msgs.push({ role: 'assistant', content: answer, ts: Date.now(), sample: true });
+        answer = sampleAnswer(text, p, state.chatPartnerId, talis);
+        var sm = { role: 'assistant', content: answer, ts: Date.now(), sample: true };
+        if (talis) sm.talis = talis;
+        msgs.push(sm);
         saveChats();
         state.streaming = false;
         renderChat();
         return;
       }
-      var sys = buildSystemPrompt(p, state.chatPartnerId);
+      var sys = buildSystemPrompt(p, state.chatPartnerId, wantsTalis);
       if (!sys) throw new Error('원국을 계산할 수 없네. 사주 한번 다시 확인해 봐.');
       // 말투 보정 블록은 어느 모드든 붙인다. 같은 페르소나라도 모델이 바뀌면 말투가 달라 보이는 걸 막는다.
       sys += '\n\n' + toneBlock();
@@ -11883,13 +11966,21 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
         var now = Date.now();
         if (now - lastRender > 60) {
           lastRender = now;
-          if (box) box.innerHTML = md(answer);
+          // 흐르는 중간에 [[TALISMAN:… 이 반씩 보이지 않게 태그(와 미완성 앞부분)를 떼고 그린다.
+          if (box) box.innerHTML = md(stripPartialTalis(answer));
           $('msgs').scrollTop = $('msgs').scrollHeight;
         }
         if (state.aiNote) setAiNote('');
       }, state.abort.signal, function (note) { setAiNote(note); });
       if (!answer.trim()) answer = '대답이 비어서 왔네. 모델이나 키를 한번 확인해 봐.';
-      msgs.push({ role: 'assistant', content: answer, ts: Date.now() });
+      var parsed = parseTalismanTag(answer);
+      var content = parsed.content || answer;
+      var got = null;
+      if (parsed.data) got = buildTalisman(parsed.data, text, cr && cr.chart, msgs);
+      else if (wantsTalis) got = talis || null;
+      var am = { role: 'assistant', content: content, ts: Date.now() };
+      if (got) am.talis = got;
+      msgs.push(am);
       saveChats();
     } catch (e) {
       var msg = e && e.name === 'AbortError' ? '전송을 멈췄다.' : (e && e.message) || '알 수 없는 오류';
@@ -11918,8 +12009,456 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
   }
 
+  /* ============ 부적 (TALISMAN) ============
+   * 영휘가 써 주는 푸른빛 부적 카드.
+   *  · AI가 답변 끝에 [[TALISMAN:{...}]] 한 줄을 붙이면 말풍선에서 그 줄을 떼고 카드로 그린다.
+   *  · 태그가 없거나 샘플(키 없음) 모드면 질문 낱말과 원국의 오행으로 같은 카드를 만들어 준다.
+   *  · 카드 데이터는 상담 기록(localStorage)에 같이 저장되어 새로고침해도 그대로 남는다.
+   *  · '이미지로 저장'은 HTML 카드와 같은 배색의 PNG(1080×1530)를 Canvas로 직접 그려 내려받는다.
+   *    (SVG·외부 글꼴에 기대지 않아 iOS Safari에서도 저장이 된다) */
+
+  var TALISMAN_ORDER = ['sleep', 'exam', 'money', 'love', 'ward', 'calm'];
+  var TALISMAN_THEMES = {
+    sleep: {
+      label: '수면·꿀잠', mark: '眠', element: '수',
+      words: /(잠(?!깐|시)|수면|숙면|악몽|꿈자리|불면|뒤척|꿀잠)/,
+      variants: [
+        { title: '꿀잠 수호부', hanja: '甘眠守護符', wish: '베갯가엔 달빛만 남고 악몽은 문 밖에서 녹는다', blessing: '눈 감아. 오늘 밤 문은 내가 지킨다.' },
+        { title: '숙면 안식부', hanja: '宿眠安息符', wish: '새벽의 뒤척임을 별이 대신 세어 준다', blessing: '자다 깨는 건 네 탓이 아니야. 이불 덮고 다시 누워.' },
+        { title: '무몽 평안부', hanja: '無夢平安符', wish: '꿈자리는 조용해지고 아침은 가볍게 열린다', blessing: '무서운 꿈 오면 내 이름 부르고 다시 자.' }
+      ]
+    },
+    exam: {
+      label: '시험·합격', mark: '文', element: '목',
+      words: /(시험|합격|공부|자격증|논문|면접|학기|성적|졸업|토익|토플|과제)/,
+      variants: [
+        { title: '합격 청운부', hanja: '合格靑雲符', wish: '외운 것은 손끝에 남고 모르는 것은 감으로 피한다', blessing: '시험장엔 네 실력만 들고 들어가. 나머진 내가 치운다.' },
+        { title: '문창 문신부', hanja: '文昌文信符', wish: '답안지에 막힘이 없고 시간이 두 번 남는다', blessing: '새벽 공부는 여기까지. 이제 자, 그게 점수야.' },
+        { title: '필방 안착부', hanja: '筆房安着符', wish: '책상에 앉으면 마음이 먼저 앉는다', blessing: '한 시간만 집중해. 그 한 시간이 열 시간을 이겨.' }
+      ]
+    },
+    money: {
+      label: '재물·돈', mark: '財', element: '금',
+      words: /(돈|재물|재테크|월급|수입|부업|사업|투자|적금|카드값|빚|대출|환급)/,
+      variants: [
+        { title: '재물 순환부', hanja: '財物循環符', wish: '나가는 돈은 막히고 도는 돈은 굵어진다', blessing: '카드값부터 막아. 재물은 그 자리에서 새는 거야.' },
+        { title: '납금 회수부', hanja: '納金回收符', wish: '미뤄 둔 돈이 제자리로 돌아온다', blessing: '못 받은 돈은 말로 해. 오늘 한 통은 보내.' },
+        { title: '금고 안착부', hanja: '金庫安着符', wish: '들어온 돈이 손에서 새지 않고 자리를 잡는다', blessing: '모으는 건 버는 것보다 세다. 통장 하나만 더 만들어.' }
+      ]
+    },
+    love: {
+      label: '연애·인연', mark: '緣', element: '화',
+      words: /(연애|사랑|재회|인연|궁합|결혼|썸|이별|짝사랑|애인)/,
+      variants: [
+        { title: '연분 청사부', hanja: '緣分靑絲符', wish: '엉킨 인연은 풀리고 맞는 사람은 남는다', blessing: '붙잡을 사람인지부터 봐. 아니면 이 부적이 밀어내 줘.' },
+        { title: '화합 쌍방울부', hanja: '和合雙鈴符', wish: '두 사람 사이에 매듭이 하나 더 맺힌다', blessing: '먼저 손 내미는 쪽이 지는 게 아니야. 이기는 쪽이 먼저 해.' },
+        { title: '정연 안심부', hanja: '情緣安心符', wish: '흔들리던 마음이 한 사람 쪽으로 가라앉는다', blessing: '확신이 없으면 답장도 하지 마. 그게 너를 지켜.' }
+      ]
+    },
+    ward: {
+      label: '액막이·건강', mark: '厄', element: '토',
+      words: /(액막이|액운|막이|건강|아프|병원|몸살|재수|사고|다치|조심해야)/,
+      variants: [
+        { title: '액막이 진호부', hanja: '辟邪鎭護符', wish: '들어오려는 액은 문턱에서 돌아선다', blessing: '겁먹지 마. 문 앞에 걸어 두면 내가 먼저 본다.' },
+        { title: '건강 수호부', hanja: '健康守護符', wish: '잠든 몸이 스스로 낫는 쪽으로 흐른다', blessing: '밥 먹고 자. 그 두 개가 안 되면 부적도 안 통해.' },
+        { title: '무사 귀가부', hanja: '無事歸家符', wish: '나가는 길과 돌아오는 길이 모두 조용하다', blessing: '밤길엔 이거 주머니에 넣어. 차 조심은 네 몫이야.' }
+      ]
+    },
+    calm: {
+      label: '평온·일상', mark: '靜', element: '수',
+      words: /(평온|마음|지침|불안|스트레스|힘들|우울|짜증|휴식|쉬고 싶|정리)/,
+      variants: [
+        { title: '평온 결계부', hanja: '平安結界符', wish: '내 자리 반경 한 뼘은 아무도 흔들지 못한다', blessing: '오늘은 아무한테도 설명하지 마. 그게 결계야.' },
+        { title: '마음 정리부', hanja: '心情整理符', wish: '얽힌 생각이 한 줄로 풀리고 순서가 잡힌다', blessing: '머릿속 다 꺼내서 종이에 써. 그리고 반은 지워.' },
+        { title: '휴식 허가부', hanja: '休息許可符', wish: '쉬는 동안 미뤄 둔 일이 알아서 줄어든다', blessing: '오늘 하루 아무것도 안 해도 돼. 내가 허락했다.' }
+      ]
+    }
+  };
+  var TALIS_ELEM_HANJA = { '목': '木', '화': '火', '토': '土', '금': '金', '수': '水' };
+  var TALIS_ELEM_KR = { '목': '나무', '화': '불', '토': '흙', '금': '쇠', '수': '물' };
+  var TALIS_PALETTE = {
+    sleep: ['#1b3f76', '#102a54', '#070f22'],
+    exam: ['#1d4a86', '#12315f', '#070f22'],
+    money: ['#174a6b', '#0f2f4e', '#06121f'],
+    love: ['#26336f', '#16204e', '#0a1029'],
+    ward: ['#1a3560', '#102546', '#060d1e'],
+    calm: ['#183b70', '#0f2750', '#081329']
+  };
+
+  // 부적을 청했는지 — '부적'이 들어오면 청한 것으로 본다(빠른 질문 칩도 같은 문구를 보낸다).
+  function wantsTalisman(text) { return /부적/.test(String(text || '')); }
+  function pickThemeByText(text) {
+    var q = String(text || '');
+    for (var i = 0; i < TALISMAN_ORDER.length; i++) {
+      var k = TALISMAN_ORDER[i];
+      if (TALISMAN_THEMES[k].words.test(q)) return k;
+    }
+    return '';
+  }
+  function themeKeyOf(v) {
+    var s = String(v || '');
+    if (TALISMAN_THEMES[s]) return s;
+    if (/잠|수면|숙면|악몽|꿈|眠/.test(s)) return 'sleep';
+    if (/시험|합격|공부|학업|논문|자격|文/.test(s)) return 'exam';
+    if (/돈|재물|금전|재테크|財/.test(s)) return 'money';
+    if (/연애|사랑|인연|궁합|결혼|緣/.test(s)) return 'love';
+    if (/액|막이|건강|수호|厄|몸/.test(s)) return 'ward';
+    if (/평온|마음|안정|일상|휴식|靜/.test(s)) return 'calm';
+    return '';
+  }
+  // 낱말이 안 잡히면 오늘 일진과 이미 쓴 장수로 돌려 쓴다 — 같은 말을 다시 해도 종류가 바뀐다.
+  function rotateTheme(msgs) {
+    var seed = 0;
+    try {
+      var gz = SajuEngine.todayInfo(new Date()).ganji;
+      for (var i = 0; i < gz.length; i++) seed += gz.charCodeAt(i);
+    } catch (e) { seed = new Date().getDate(); }
+    return TALISMAN_ORDER[(seed + countTalismans(msgs)) % TALISMAN_ORDER.length];
+  }
+  function countTalismans(msgs) {
+    var n = 0;
+    Object.keys(state.chats).forEach(function (k) {
+      (state.chats[k] || []).forEach(function (m) { if (m && m.talis) n++; });
+    });
+    return n;
+  }
+  /* 표시용 기운 한 글자. 일간이 약하면 생하는 기운(인성)으로 받치고, 강하면 빼는 기운(식상)으로 흘린다.
+   * 실제 용신 판단은 프롬프트의 계산된 데이터와 억부·조후 규칙을 따르고, 이건 카드에 찍히는 태그일 뿐이다. */
+  function talismanElement(chart, themeElem) {
+    if (!chart || !chart.dayGanElem) return themeElem || '수';
+    var el = themeElem || '수';
+    var dm = chart.dayGanElem, saeng = '';
+    // 테마 기운이 원국에 아예 없으면 그 기운을 세운다(빈 자리를 먼저 채우는 쪽이 읽기도 쉽다).
+    if ((chart.elemCount[el] || 0) === 0) return el;
+    SajuEngine.ELEM_ORDER.forEach(function (e) { if (SajuEngine.SENG[e] === dm) saeng = e; });
+    var support = (chart.elemCount[dm] || 0) + (chart.elemCount[saeng] || 0);
+    var total = (chart.pillars ? chart.pillars.length : 4) * 2;
+    if (support * 2 <= total) return saeng || el;
+    return SajuEngine.SENG[dm] || el;
+  }
+  function talisClip(v, n) {
+    var s = String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').replace(/[\[\]]/g, '').replace(/\s+/g, ' ').trim();
+    return s.length > n ? s.slice(0, n).trim() : s;
+  }
+  function talisDate() {
+    var d = new Date();
+    return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate());
+  }
+  function talisNo(n) { return ('000' + n).slice(-4); }
+
+  // AI 태그를 뺀 본문과 데이터. 태그가 깨졌으면 key:value만 긁어 모은다.
+  var TALIS_TAG_RE = /\[\[\s*TALISMAN\s*:\s*([\s\S]*?)\s*\]\]/i;
+  function stripPartialTalis(text) {
+    var s = String(text == null ? '' : text).replace(new RegExp(TALIS_TAG_RE.source, 'gi'), '');
+    var i = s.search(/\[\[\s*TALISMAN/i);
+    if (i >= 0) s = s.slice(0, i);
+    return s.replace(/\s+$/, '');
+  }
+  function looseTalisParse(raw) {
+    var out = {}, re = /["']?(theme|title|hanja|wish|blessing|element)["']?\s*:\s*["']([^"']*)["']/g, m;
+    while ((m = re.exec(String(raw || '')))) out[m[1]] = m[2];
+    return out;
+  }
+  function parseTalismanTag(text) {
+    var s = String(text == null ? '' : text);
+    var m = s.match(TALIS_TAG_RE);
+    if (!m) return { content: stripPartialTalis(s), data: null };
+    var data = null;
+    var tries = [m[1], m[1].replace(/[“”]/g, '"').replace(/[‘’]/g, "'"), m[1].replace(/'/g, '"')];
+    for (var i = 0; i < tries.length && !data; i++) {
+      try { var o = JSON.parse(tries[i].trim()); if (o && typeof o === 'object') data = o; } catch (e) { }
+    }
+    if (!data) { var loose = looseTalisParse(m[1]); if (loose.title || loose.wish) data = loose; }
+    var content = (s.slice(0, m.index) + s.slice(m.index + m[0].length)).replace(/\s+$/, '');
+    return { content: stripPartialTalis(content), data: data };
+  }
+
+  // 카드 한 장 데이터 만들기. theme·title·hanja·wish·blessing·element는 AI 값이 있으면 그대로 쓰고,
+  // 비었으면 질문 낱말과 원국 오행으로 채운다.
+  function buildTalisman(raw, question, chart, msgs) {
+    var total = countTalismans(msgs);
+    var key = themeKeyOf(raw && raw.theme) || pickThemeByText(question) || rotateTheme(msgs);
+    var th = TALISMAN_THEMES[key] || TALISMAN_THEMES.calm;
+    var base = th.variants[total % th.variants.length];
+    var el = (raw && /^[목화토금수]$/.test(String(raw.element || ''))) ? String(raw.element) : talismanElement(chart, th.element);
+    return {
+      theme: key,
+      title: talisClip(raw && raw.title, 22) || base.title,
+      hanja: talisClip(raw && raw.hanja, 14) || base.hanja,
+      wish: talisClip(raw && raw.wish, 70) || base.wish,
+      blessing: talisClip(raw && raw.blessing, 80) || base.blessing,
+      element: el,
+      no: talisNo(total + 1),
+      date: talisDate()
+    };
+  }
+
+  /* ---------- 카드 그리기 (말풍선 안) ---------- */
+  function talisStarPath(x, y, r) {
+    var s = r * 0.34;
+    return 'M' + x + ' ' + (y - r) + ' L' + (x + s) + ' ' + (y - s) + ' L' + (x + r) + ' ' + y +
+      ' L' + (x + s) + ' ' + (y + s) + ' L' + x + ' ' + (y + r) + ' L' + (x - s) + ' ' + (y + s) +
+      ' L' + (x - r) + ' ' + y + ' L' + (x - s) + ' ' + (y - s) + ' Z';
+  }
+  function talisStarsSVG() {
+    var stars = [[34, 58, 5], [204, 96, 4], [58, 196, 3.4], [186, 152, 3], [120, 40, 3.2], [40, 268, 3]]
+      .map(function (s) { return '<path d="' + talisStarPath(s[0], s[1], s[2]) + '"/>'; }).join('');
+    return '<svg class="tal-svg" viewBox="0 0 240 340" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+      '<g fill="rgba(198,224,255,.6)">' + stars + '</g></svg>';
+  }
+  // 카드 가운데의 작은 그림 한 줄: 청룡 · 달 · 방울. 글자와 겹치지 않게 흐름 안에 둔다.
+  function talisSceneSVG() {
+    return '<svg class="tal-scene-svg" viewBox="0 0 200 62" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">' +
+      '<g fill="none" stroke="rgba(158,208,255,.88)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M36 40 c-2 -12 11 -19 21 -13 c9 5 7 15 -1 18"/>' +
+      '<path d="M44 20 l-2 -8 7 4"/><path d="M57 21 l5 -7 2 8"/>' +
+      '<path d="M42 32 q3 3 6 0"/><path d="M52 32 q3 3 6 0"/><path d="M45 38 q4 4 8 0"/>' +
+      '<path d="M36 40 q-8 3 -11 12"/></g>' +
+      '<path d="M126 10 A11 11 0 1 0 126 32 A7.5 11 0 1 1 126 10 Z" fill="rgba(226,238,255,.88)"/>' +
+      '<g fill="rgba(205,228,255,.55)"><path d="' + talisStarPath(104, 18, 3) + '"/>' +
+      '<path d="' + talisStarPath(186, 24, 2.6) + '"/><path d="' + talisStarPath(154, 40, 2.2) + '"/></g>' +
+      '<g fill="none" stroke="rgba(217,184,114,.85)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M160 44 a11 11 0 0 1 22 0 z"/><path d="M158 44 h26"/>' +
+      '<path d="M171 31 v-5"/><path d="M167 26 h8"/></g>' +
+      '<circle cx="171" cy="48" r="2.2" fill="rgba(217,184,114,.85)"/>' +
+      '</svg>';
+  }
+  function talismanCardHTML(t, idx) {
+    if (!t) return '';
+    var th = TALISMAN_THEMES[t.theme] || TALISMAN_THEMES.calm;
+    var el = t.element || '수';
+    return '<div class="talis" data-theme="' + esc(t.theme || 'calm') + '">' +
+      talisStarsSVG() +
+      '<span class="tal-mark" aria-hidden="true">' + esc(th.mark) + '</span>' +
+      '<div class="tal-top"><span class="tal-brand">창룡신 명부 · 張永輝</span>' +
+      '<span class="tal-el">' + esc(el) + ' ' + esc(TALIS_ELEM_HANJA[el] || '') + '</span></div>' +
+      '<div class="tal-title">' + esc(t.title) + '</div>' +
+      '<div class="tal-hanja">' + esc(t.hanja) + '</div>' +
+      '<div class="tal-wish">' + esc(t.wish) + '</div>' +
+      '<div class="tal-scene">' + talisSceneSVG() + '</div>' +
+      '<div class="tal-bless">“' + esc(t.blessing) + '”</div>' +
+      '<div class="tal-foot"><span class="tal-seal">張永輝 <i>印</i></span>' +
+      '<span class="tal-no">No. ' + esc(t.no) + '<br>' + esc(t.date) + '</span></div>' +
+      '<button type="button" class="tal-save" data-save="' + (idx == null ? '' : idx) + '">이미지로 저장</button>' +
+      '</div>';
+  }
+
+  /* ---------- 카드 굽기 (1080×1530 PNG) ---------- */
+  var TALIS_SAVE_VER = 1;
+  function talisRoundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+  function talisWrap(g, text, maxW) {
+    var words = String(text || '').split(/\s+/), lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function talisStar(g, x, y, r, color) {
+    var s = r * 0.34;
+    g.fillStyle = color; g.beginPath();
+    g.moveTo(x, y - r); g.lineTo(x + s, y - s); g.lineTo(x + r, y); g.lineTo(x + s, y + s);
+    g.lineTo(x, y + r); g.lineTo(x - s, y + s); g.lineTo(x - r, y); g.lineTo(x - s, y - s);
+    g.closePath(); g.fill();
+  }
+  function talisMoon(g, x, y, r, color) {
+    // 초승달: 바깥 반원(왼쪽) + 안쪽 반원을 되돌려 그 사이 달무리를 남긴다.
+    g.fillStyle = color; g.beginPath();
+    g.arc(x, y, r, Math.PI * 0.5, Math.PI * 1.5, false);
+    g.arc(x + r * 0.45, y, r * 0.9, Math.PI * 1.5, Math.PI * 0.5, true);
+    g.closePath(); g.fill();
+  }
+  function talisDragon(g, x, y, s, color) {
+    g.strokeStyle = color; g.lineWidth = 4 * s; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath();
+    g.moveTo(x - 50 * s, y + 16 * s);
+    g.bezierCurveTo(x - 56 * s, y - 32 * s, x - 10 * s, y - 54 * s, x + 18 * s, y - 38 * s);
+    g.bezierCurveTo(x + 50 * s, y - 22 * s, x + 46 * s, y + 18 * s, x + 20 * s, y + 30 * s);
+    g.stroke();
+    g.beginPath(); g.moveTo(x - 18 * s, y - 44 * s); g.lineTo(x - 24 * s, y - 68 * s); g.lineTo(x - 4 * s, y - 50 * s); g.stroke();
+    g.beginPath(); g.moveTo(x + 16 * s, y - 42 * s); g.lineTo(x + 26 * s, y - 64 * s); g.lineTo(x + 34 * s, y - 32 * s); g.stroke();
+    g.beginPath(); g.arc(x - 15 * s, y - 10 * s, 9 * s, Math.PI * 1.1, Math.PI * 1.9, false); g.stroke();
+    g.beginPath(); g.arc(x + 17 * s, y - 10 * s, 9 * s, Math.PI * 1.1, Math.PI * 1.9, false); g.stroke();
+    g.beginPath(); g.arc(x + 1 * s, y + 2 * s, 12 * s, Math.PI * 0.15, Math.PI * 0.85, false); g.stroke();
+    g.beginPath(); g.moveTo(x - 50 * s, y + 16 * s); g.quadraticCurveTo(x - 90 * s, y + 30 * s, x - 102 * s, y + 60 * s); g.stroke();
+  }
+  function talisBell(g, x, y, s, color) {
+    g.strokeStyle = color; g.lineWidth = 4 * s; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.arc(x, y, 24 * s, Math.PI, 0, false);
+    g.lineTo(x + 24 * s, y + 16 * s); g.lineTo(x - 24 * s, y + 16 * s); g.closePath(); g.stroke();
+    g.beginPath(); g.arc(x, y + 22 * s, 6 * s, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.moveTo(x, y - 24 * s); g.lineTo(x, y - 40 * s); g.stroke();
+    g.beginPath(); g.moveTo(x - 8 * s, y - 40 * s); g.lineTo(x + 8 * s, y - 40 * s); g.stroke();
+  }
+  function talisPuffs(g, x, y, s, color) {
+    g.strokeStyle = color; g.lineWidth = 2.4 * s;
+    [[-30, 4, 18], [0, -4, 24], [30, 6, 16]].forEach(function (c) {
+      g.beginPath(); g.arc(x + c[0] * s, y + c[1] * s, c[2] * s, Math.PI * 0.15, Math.PI * 0.85, false); g.stroke();
+    });
+  }
+  function talismanCanvas(t) {
+    var W = 1080, H = 1530, R = 78;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    var pal = TALIS_PALETTE[t.theme] || TALIS_PALETTE.calm;
+    var th = TALISMAN_THEMES[t.theme] || TALISMAN_THEMES.calm;
+    var serif = '"Noto Serif KR", "Apple SD Gothic Neo", "Nanum Myeongjo", serif';
+    var sans = '"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif';
+
+    g.save();
+    talisRoundRect(g, 0, 0, W, H, R); g.clip();
+    var bg = g.createLinearGradient(0, 0, W * 0.35, H);
+    bg.addColorStop(0, pal[0]); bg.addColorStop(0.45, pal[1]); bg.addColorStop(1, pal[2]);
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    var glow = g.createRadialGradient(W * 0.5, -H * 0.06, 40, W * 0.5, -H * 0.06, H * 0.85);
+    glow.addColorStop(0, 'rgba(140,195,255,.42)'); glow.addColorStop(1, 'rgba(140,195,255,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, W, H);
+
+    // 장식: 별 몇 점만 배경에 깔고, 그림(청룡·달·방울)은 아래 한 줄에 모아 글자와 안 겹치게 한다.
+    [[140, 240, 13], [930, 350, 10], [250, 1500, 9], [850, 1520, 8], [540, 165, 7]]
+      .forEach(function (s) { talisStar(g, s[0], s[1], s[2], 'rgba(205,228,255,.55)'); });
+
+    // 안쪽 점선 테두리
+    g.strokeStyle = 'rgba(190,215,255,.18)'; g.lineWidth = 2.4; g.setLineDash([14, 12]);
+    talisRoundRect(g, 36, 36, W - 72, H - 72, R - 26); g.stroke(); g.setLineDash([]);
+
+    // 테마 글자 워터마크
+    g.save(); g.globalAlpha = 0.06; g.fillStyle = '#cfe3ff';
+    g.font = '700 430px ' + serif; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(th.mark || '靜', W / 2 + 150, H * 0.40);
+    g.restore();
+
+    // 머리글 + 기운 표
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillStyle = 'rgba(226,196,138,.95)'; g.font = '500 30px ' + serif;
+    g.fillText('창룡신 명부 · 張永輝', 92, 152);
+    var el = t.element || '수';
+    var pillTxt = el + ' ' + (TALIS_ELEM_HANJA[el] || '');
+    g.font = '500 28px ' + sans;
+    var pw = g.measureText(pillTxt).width + 48;
+    g.beginPath(); talisRoundRect(g, W - 92 - pw, 116, pw, 52, 26);
+    g.fillStyle = 'rgba(120,170,255,.16)'; g.fill();
+    g.strokeStyle = 'rgba(160,200,255,.34)'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#c7dcff'; g.textAlign = 'center'; g.fillText(pillTxt, W - 92 - pw / 2, 150);
+
+    // 부적 이름(한글) + 한자
+    g.textAlign = 'center'; g.fillStyle = '#ffffff';
+    g.font = '700 92px ' + serif;
+    g.shadowColor = 'rgba(120,180,255,.55)'; g.shadowBlur = 26;
+    g.fillText(t.title, W / 2, 430);
+    g.shadowBlur = 0;
+    g.fillStyle = 'rgba(226,196,138,.95)'; g.font = '500 46px ' + serif;
+    g.fillText(t.hanja, W / 2, 522);
+
+    // 소원
+    g.fillStyle = '#d3e2ff'; g.font = '400 36px ' + sans;
+    var wl = talisWrap(g, t.wish, 800), wy = 630;
+    wl.slice(0, 3).forEach(function (ln) { g.fillText(ln, W / 2, wy); wy += 54; });
+
+    // 구분선
+    g.strokeStyle = 'rgba(190,215,255,.28)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(W / 2 - 150, 800); g.lineTo(W / 2 - 18, 800); g.stroke();
+    g.beginPath(); g.moveTo(W / 2 + 18, 800); g.lineTo(W / 2 + 150, 800); g.stroke();
+    talisStar(g, W / 2, 800, 12, 'rgba(217,184,114,.8)');
+
+    // 영휘의 한 줄 주문
+    g.fillStyle = '#b3c9f6'; g.font = '400 34px ' + sans;
+    var bl = talisWrap(g, '“' + t.blessing + '”', 760), by = 878;
+    bl.slice(0, 3).forEach(function (ln) { g.fillText(ln, W / 2, by); by += 52; });
+
+    // 그림 한 줄: 청룡 · 달 · 방울 (HTML 카드의 .tal-scene과 같은 구성)
+    talisDragon(g, 258, 1120, 1.5, 'rgba(152,205,255,.9)');
+    talisMoon(g, 545, 1090, 46, 'rgba(226,238,255,.92)');
+    talisPuffs(g, 352, 1160, 1.1, 'rgba(150,190,255,.30)');
+    talisPuffs(g, 740, 1170, 1.0, 'rgba(150,190,255,.24)');
+    talisStar(g, 480, 1046, 9, 'rgba(205,228,255,.6)');
+    talisStar(g, 640, 1058, 7, 'rgba(205,228,255,.5)');
+    talisBell(g, 830, 1126, 1.45, 'rgba(217,184,114,.92)');
+
+    // 인장
+    g.save();
+    g.translate(186, 1330); g.rotate(-0.06);
+    talisRoundRect(g, -78, -58, 156, 116, 14);
+    g.fillStyle = 'rgba(217,184,114,.10)'; g.fill();
+    g.strokeStyle = 'rgba(217,184,114,.62)'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = 'rgba(243,220,174,.98)'; g.font = '600 40px ' + serif;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('張永輝', 0, -6);
+    g.font = '600 24px ' + serif; g.fillStyle = 'rgba(224,164,76,.98)';
+    g.fillText('印', 44, 30);
+    g.restore();
+
+    // 발급 번호·날짜
+    g.textAlign = 'right'; g.textBaseline = 'alphabetic';
+    g.fillStyle = 'rgba(190,215,255,.72)'; g.font = '400 26px ' + sans;
+    g.fillText('No. ' + t.no, W - 92, 1322);
+    g.fillText(t.date + ' 발급', W - 92, 1362);
+    g.textAlign = 'center';
+    g.fillStyle = 'rgba(190,215,255,.55)'; g.font = '400 24px ' + sans;
+    g.fillText('기운 ' + el + ' · ' + (TALIS_ELEM_KR[el] || '') + ' · 창룡신의 부적', W / 2, 1456);
+
+    g.restore();
+    // 바깥 테두리(모서리 둥글게)
+    g.strokeStyle = 'rgba(150,190,255,.34)'; g.lineWidth = 4;
+    talisRoundRect(g, 2, 2, W - 4, H - 4, R); g.stroke();
+    return cv;
+  }
+  function saveTalismanImage(t) {
+    if (!t) return;
+    var name = '장영휘-부적-' + String(t.title || '부적').replace(/\s+/g, '') + '-' + ymdstamp() + '.png';
+    var canvas;
+    try { canvas = talismanCanvas(t); }
+    catch (e) { toast('부적을 굽는 데 실패했다. 한 번 더 눌러 봐.'); return; }
+    function hand(url, isBlob) {
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { if (isBlob) URL.revokeObjectURL(url); a.remove(); }, 1500);
+    }
+    // iOS Safari: toBlob + a[download]가 안 먹는 버전은 data URL을 새 탭에 띄워 길게 눌러 저장하게 한다.
+    var ua = navigator.userAgent || '';
+    var likelyGood = !(/iPhone|iPad|iPod/i.test(ua) && !/CriOS|FxiOS/i.test(ua));
+    try {
+      if (canvas.toBlob) {
+        canvas.toBlob(function (blob) {
+          if (!blob) { hand(canvas.toDataURL('image/png')); toast('부적을 그렸다. 길게 눌러 저장해 줘.'); return; }
+          hand(URL.createObjectURL(blob), true);
+          toast(likelyGood ? '부적을 이미지로 저장했다' : '부적을 저장했어. 안 열리면 길게 눌러 저장해 줘.');
+        }, 'image/png');
+        return;
+      }
+      hand(canvas.toDataURL('image/png'));
+      toast('부적을 이미지로 저장했다');
+    } catch (e) {
+      try { window.open(canvas.toDataURL('image/png'), '_blank'); toast('부적을 열었다. 길게 눌러 저장해 줘.'); }
+      catch (e2) { toast('이미지로 굽는 데 실패했다. 한 번 더 눌러 봐.'); }
+    }
+  }
+  function bindTalisSaves() {
+    document.querySelectorAll('#msgs [data-save]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = parseInt(b.getAttribute('data-save'), 10);
+        var m = messagesOf()[i];
+        if (!m || !m.talis) return;
+        saveTalismanImage(m.talis);
+      });
+    });
+  }
+
   /* ============ 샘플 미리보기 (키 없이) ============ */
-  function sampleAnswer(question, profile, partnerId) {
+  function sampleAnswer(question, profile, partnerId, talis) {
     var r = chartOf(profile);
     if (r.error) return '사주를 계산할 수 없네. 생년월일 다시 확인해 봐.';
     var c = r.chart;
@@ -11928,6 +12467,17 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     var dm = c.dayGan, dme = c.dayGanElem;
     var sipsinTop = topSipsin(c);
     var today = SajuEngine.todayInfo(new Date());
+
+    if (wantsTalisman(q) && talis) {
+      var tth = TALISMAN_THEMES[talis.theme] || TALISMAN_THEMES.calm;
+      lines.push('부적은 종이보다 말이 먼저야. ' + tth.label + ' 쪽으로 한 장 뽑았어. 이름은 ' + talis.title + '.');
+      lines.push('네 일간 ' + dm + '(' + dme + ')에 ' + talis.element + ' 기운을 얹었어. ' +
+        ((c.elemCount[talis.element] || 0) ? '원국의 ' + sipsinTop + ' 자리에 그 기운을 세워 뒀어.'
+          : '원국에 ' + talis.element + ' 기운이 한 글자도 없어서 그 자리부터 세웠어.'));
+      lines.push('아래 카드 눌러서 이미지로 저장해. 폰 배경으로 두든 인쇄해서 붙이든, 볼 때마다 한 번씩 기운이 붙어.');
+      lines.push('(샘플 미리보기야. API 키 넣으면 네가 그때 하는 말에 맞춰 부적 문구를 매번 새로 써 줄게.)');
+      return lines.join('\n');
+    }
 
     if (/궁합|상대|그 사람|남편|연인/.test(q) && partnerId) {
       var p = getProfile(partnerId);
@@ -12301,7 +12851,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
         }
         if (q === '자유 상담') { $('input').focus(); return; }
         var text = q === '오늘의 운세' ? '오늘 운세 봐줘.' : q === '연애·재회' ? '연애운이랑 재회 가능성 봐줘.' :
-          q === '재물·직업운' ? '재물이랑 직업운 봐줘.' : q;
+          q === '재물·직업운' ? '재물이랑 직업운 봐줘.' : q === '부적 써줘' ? '부적 한 장 써 줘.' : q;
         state.chatPartnerId = null;
         sendMessage(text);
       });

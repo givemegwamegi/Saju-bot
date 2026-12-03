@@ -12213,6 +12213,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
       '<path d="M36 40 c-2 -12 11 -19 21 -13 c9 5 7 15 -1 18"/>' +
       '<path d="M44 20 l-2 -8 7 4"/><path d="M57 21 l5 -7 2 8"/>' +
       '<path d="M42 32 q3 3 6 0"/><path d="M52 32 q3 3 6 0"/><path d="M45 38 q4 4 8 0"/>' +
+      '<path d="M43 41 q-10 0 -15 -6"/><path d="M55 41 q10 -1 14 -8"/>' +
       '<path d="M36 40 q-8 3 -11 12"/></g>' +
       '<path d="M126 10 A11 11 0 1 0 126 32 A7.5 11 0 1 1 126 10 Z" fill="rgba(226,238,255,.88)"/>' +
       '<g fill="rgba(205,228,255,.55)"><path d="' + talisStarPath(104, 18, 3) + '"/>' +
@@ -12290,6 +12291,9 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     g.beginPath(); g.arc(x + 17 * s, y - 10 * s, 9 * s, Math.PI * 1.1, Math.PI * 1.9, false); g.stroke();
     g.beginPath(); g.arc(x + 1 * s, y + 2 * s, 12 * s, Math.PI * 0.15, Math.PI * 0.85, false); g.stroke();
     g.beginPath(); g.moveTo(x - 50 * s, y + 16 * s); g.quadraticCurveTo(x - 90 * s, y + 30 * s, x - 102 * s, y + 60 * s); g.stroke();
+    // 수염 두 가닥 — 고양이가 아니라 용으로 보이게
+    g.beginPath(); g.moveTo(x - 10 * s, y + 9 * s); g.quadraticCurveTo(x - 46 * s, y + 6 * s, x - 64 * s, y - 6 * s); g.stroke();
+    g.beginPath(); g.moveTo(x + 10 * s, y + 9 * s); g.quadraticCurveTo(x + 46 * s, y + 4 * s, x + 62 * s, y - 10 * s); g.stroke();
   }
   function talisBell(g, x, y, s, color) {
     g.strokeStyle = color; g.lineWidth = 4 * s; g.lineCap = 'round'; g.lineJoin = 'round';

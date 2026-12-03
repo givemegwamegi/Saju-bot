@@ -981,6 +981,154 @@ html.pin-locked .toast { visibility: hidden !important; }
 #pinFlowMsg.bad { color: #f09098; }
 
 
+/* ---------------- 영휘 꿀떡 먹이기 ---------------- */
+/* AI를 부르지 않는 로컬 장난감. 누르는 즉시 반응해야 해서 애니메이션은 전부 CSS로 돈다. */
+.tteok-btn {
+  color: #f0dcab;
+  border-color: rgba(217, 184, 114, .36);
+  background: rgba(217, 184, 114, .11);
+  font-size: 17px; line-height: 1;
+}
+.tteok-btn:active { transform: scale(.94); background: rgba(217, 184, 114, .24); color: #fff; }
+/* 꿀떡을 한 번이라도 먹였으면 버튼에 작은 금빛 점을 찍어 둔다 */
+.tteok-btn.has { box-shadow: 0 0 0 1px rgba(217, 184, 114, .18), 0 0 16px -2px rgba(217, 184, 114, .55); }
+.tteok-btn.has::after {
+  content: ''; position: absolute; top: 6px; right: 6px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--gold); box-shadow: 0 0 6px rgba(217, 184, 114, .9);
+}
+.tteok-btn { position: relative; }
+
+.tteok-body { padding-top: 12px; }
+.tteok-stage { text-align: center; }
+.tteok-hero { position: relative; width: 132px; height: 132px; margin: 0 auto; }
+.tteok-halo {
+  position: absolute; inset: -10px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, rgba(77, 140, 255, .38), rgba(217, 184, 114, .12) 55%, rgba(10, 18, 36, 0) 72%);
+  filter: blur(2px);
+}
+.tteok-halo.flash { animation: tteokHalo .55s var(--ease); }
+@keyframes tteokHalo {
+  0% { transform: scale(1); opacity: 1; }
+  35% { transform: scale(1.12); opacity: 1; box-shadow: 0 0 34px 10px rgba(217, 184, 114, .35); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.tteok-face {
+  position: absolute; inset: 4px; border-radius: 50%; overflow: hidden;
+  background: #0a1020;
+  border: 1px solid rgba(217, 184, 114, .5);
+  box-shadow: 0 0 0 4px rgba(77, 140, 255, .10), 0 0 26px rgba(77, 140, 255, .32);
+}
+/* 일러스트(1254²)에서 얼굴·손·입에 문 꿀떡만 남기고 '서버 바쁜가 보네' 말풍선과 간판은 잘라 낸다 */
+.tteok-face img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transform: scale(2.6); transform-origin: 53% 50%;
+}
+.tteok-face.pop { animation: tteokFacePop .42s var(--ease); }
+@keyframes tteokFacePop {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.07) rotate(-1.5deg); }
+  70% { transform: scale(.99) rotate(1deg); }
+  100% { transform: scale(1); }
+}
+.tteok-fx { position: absolute; inset: 0; pointer-events: none; }
+.fx-bit {
+  position: absolute; font-size: 19px; line-height: 1;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .55));
+  animation: fxFly .95s var(--ease) forwards;
+  will-change: transform, opacity;
+}
+@keyframes fxFly {
+  0% { opacity: 0; transform: translate(-50%, 12px) scale(.35) rotate(0deg); }
+  18% { opacity: 1; transform: translate(-50%, 0) scale(1) rotate(0deg); }
+  68% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), -68px) scale(1.15) rotate(var(--rot, 0deg)); }
+}
+/* +1은 세는 숫자 옆에서 올라가야 '늘었다'는 게 한눈에 보인다. */
+.tteok-cfx { position: absolute; inset: 0; pointer-events: none; }
+.cfx-plus {
+  position: absolute; right: 13px; top: 7px;
+  font-size: 15px; font-weight: 800; letter-spacing: -.3px;
+  color: #ffe9b0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .85), 0 0 12px rgba(217, 184, 114, .7);
+  animation: cfxPlus .95s var(--ease) forwards;
+}
+@keyframes cfxPlus {
+  0% { opacity: 0; transform: translateY(7px) scale(.75); }
+  18% { opacity: 1; }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-24px) scale(1.1); }
+}
+
+.tteok-rank { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.tteok-rank b {
+  font-size: 12.5px; font-weight: 700; letter-spacing: .2px; color: #f4e3b8;
+  border: 1px solid rgba(217, 184, 114, .38); border-radius: 999px;
+  padding: 3px 11px; background: rgba(217, 184, 114, .12);
+}
+.tteok-rank span { font-size: 11px; color: var(--muted2); }
+
+.tteok-counts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 9px; }
+.tteok-count {
+  position: relative;
+  display: flex; align-items: baseline; justify-content: center; gap: 6px;
+  padding: 9px 6px 10px; border-radius: 12px;
+  background: rgba(16, 27, 50, .82); border: 1px solid var(--line);
+}
+.tteok-count span { font-size: 11px; color: var(--muted2); letter-spacing: .6px; }
+.tteok-count b { font-size: 22px; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
+.tteok-count i { font-style: normal; font-size: 11px; color: var(--muted); }
+.tteok-count b.pop { animation: tteokCountPop .36s var(--ease); }
+@keyframes tteokCountPop {
+  0% { transform: scale(1); }
+  42% { transform: scale(1.32); color: var(--gold); }
+  100% { transform: scale(1); }
+}
+
+.tteok-prog { height: 6px; border-radius: 99px; background: rgba(140, 170, 230, .14); overflow: hidden; }
+.tteok-prog-in {
+  height: 100%; width: 0%; border-radius: 99px;
+  background: linear-gradient(90deg, #4d8cff, #d9b872);
+  transition: width .38s var(--ease);
+}
+.tteok-next { text-align: center; margin-top: 6px; font-size: 10.5px; color: var(--muted2); }
+
+.tteok-say {
+  margin: 12px 0 13px; padding: 11px 13px 12px;
+  border-radius: 14px; border-top-left-radius: 5px;
+  background: linear-gradient(170deg, rgba(24, 38, 70, .96), rgba(16, 26, 49, .96));
+  border: 1px solid rgba(140, 170, 230, .16);
+  font-size: 13.5px; line-height: 1.62; color: #e6ecfa;
+  min-height: 46px;
+}
+.tteok-say.hit { animation: tteokSay .3s var(--ease); }
+@keyframes tteokSay {
+  0% { opacity: .25; transform: translateY(5px); }
+  100% { opacity: 1; transform: none; }
+}
+
+.tteok-feed { padding: 14px 16px; font-size: 15.5px; border-radius: 14px; }
+.tteok-feed.bump { animation: tteokBump .32s var(--ease); }
+@keyframes tteokBump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.055); }
+  100% { transform: scale(1); }
+}
+.tteok-fine { text-align: center; margin-top: 11px; line-height: 1.55; }
+
+@media (max-width: 360px) {
+  .hdr { gap: 8px; }
+  .tteok-btn { flex: 0 0 34px; width: 34px; height: 34px; font-size: 16px; }
+  .tteok-hero { width: 118px; height: 118px; }
+  .tteok-count b { font-size: 20px; }
+  .tteok-say { font-size: 13px; }
+}
+@media (max-height: 660px) {
+  .tteok-hero { width: 104px; height: 104px; }
+  .tteok-counts { margin-top: 10px; }
+  .tteok-say { margin: 9px 0 10px; }
+}
+
 </style>
 <script>
 /* 기기 잠금: 본문이 한 프레임이라도 그려지기 전에 잠금 상태를 표시한다.
@@ -997,6 +1145,7 @@ try { if (localStorage.getItem('sujab.pin.v1')) document.documentElement.classLi
       <div class="hdr-name"><b>장영휘</b><span>張永輝</span></div>
       <div class="hdr-sub" id="hdrSub">창룡신을 모시는 무당 <span class="dot">·</span> 신도시 IT센터 신당</div>
     </div>
+    <button class="icon-btn tteok-btn" id="btnTteok" aria-label="영휘에게 꿀떡 주기" title="영휘에게 꿀떡 주기">🍡</button>
     <button class="icon-btn" id="btnSettings" aria-label="설정">⚙</button>
   </header>
 
@@ -1103,6 +1252,45 @@ try { if (localStorage.getItem('sujab.pin.v1')) document.documentElement.classLi
         <button class="btn ghost" id="pfDelete" hidden>삭제</button>
         <button class="btn primary" id="pfSave">저장</button>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 영휘 꿀떡 먹이기 ===================== -->
+<div class="sheet-mask" id="tteokMask"></div>
+<section class="sheet sheet-tteok" id="tteokSheet" role="dialog" aria-modal="true" aria-labelledby="tteokTitle">
+  <div class="sheet-in">
+    <div class="sheet-grip"></div>
+    <div class="sheet-hd">
+      <h2 id="tteokTitle">영휘 꿀떡 먹이기</h2>
+      <button class="icon-btn" id="tteokClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body tteok-body">
+      <div class="tteok-stage">
+        <div class="tteok-hero">
+          <span class="tteok-halo" aria-hidden="true"></span>
+          <div class="tteok-face" id="tteokFace">
+            <img src="./assets/resting-tteok.jpg" alt="꿀떡을 받아 먹는 장영휘" id="tteokImg">
+          </div>
+          <span class="tteok-fx" id="tteokFx" aria-hidden="true"></span>
+        </div>
+        <div class="tteok-rank">
+          <b id="tteokRank">빈손 손님</b>
+          <span id="tteokRankSub">꿀떡이 아직 하나도 없어</span>
+        </div>
+      </div>
+
+      <div class="tteok-counts">
+        <div class="tteok-count"><span>오늘</span><b id="tteokToday">0</b><i>개</i></div>
+        <div class="tteok-count"><span>누적</span><b id="tteokTotal">0</b><i>개</i><span class="tteok-cfx" id="tteokCountFx" aria-hidden="true"></span></div>
+      </div>
+      <div class="tteok-prog" role="progressbar" aria-label="다음 칭호까지"><div class="tteok-prog-in" id="tteokProg"></div></div>
+      <div class="tteok-next" id="tteokNext">다음 칭호까지 1개</div>
+
+      <div class="tteok-say" id="tteokSay" role="status" aria-live="polite">꿀떡 들고 왔어? …그럼 손부터 내밀어 봐.</div>
+
+      <button class="btn gold block tteok-feed" id="tteokFeed" type="button">🍡 꿀떡 먹이기</button>
+      <div class="tiny tteok-fine">꿀떡은 이 기기 브라우저에만 쌓여. AI를 부르지 않아서 누르는 즉시 반응해.</div>
     </div>
   </div>
 </section>
@@ -10780,7 +10968,8 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     settings: 'sujab.settings.v1',
     chats: 'sujab.chats.v1',
     ui: 'sujab.ui.v1',
-    pin: 'sujab.pin.v1'
+    pin: 'sujab.pin.v1',
+    tteok: 'sujab.tteok.v1'
   };
 
   /* ============ 상태 ============ */
@@ -12461,6 +12650,202 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     });
   }
 
+  /* ============ 영휘 꿀떡 먹이기 ============
+   * AI를 부르지 않고 브라우저 안에서만 도는 장난감이다. 누르는 즉시 반응해야 하므로
+   * 네트워크·API 예산과 상관없이 localStorage(sujab.tteok.v1)만 읽고 쓴다.
+   * 저장값: { v:1, total:누적, day:'YYYY-MM-DD', today:그날 먹인 수, at:마지막 시각, last:마지막 기본 대사 번호 } */
+  var TEEOK_DEFAULT = { v: 1, total: 0, day: '', today: 0, at: 0, last: -1 };
+
+  // 장영휘는 꿀떡을 좋아한다 — 받으면서도 티를 안 내려고 애쓰는 츤데레 투.
+  var TEEOK_LINES = [
+    '뭐야, 이걸 들고 그렇게 서 있으면 내가 안 받는 놈 같잖아. …이리 줘.',
+    '식지 않았네. 이 정도면 신당 떡으로 쳐줄 만해.',
+    '내가 좋아하는 게 아니라 창룡신이 좋아하는 거야. …뭐, 나도 안 싫어하지만.',
+    '하나 더? 오늘은 봐주는 거다. 습관 들면 그때부터는 셈 따질 거야.',
+    '쫀득한 게 딱 맞았어. 누가 사 왔는지는 기억해 둘게.',
+    '손에 묻었어. 거기 두고 와. …아니, 하나만 더.',
+    '물어보지도 않았는데 벌써 두 개째야. 내 입이 싸구려인 건 아닌데.',
+    '이걸로 나를 사로잡을 셈이야? …효과는 있네. 인정.',
+    '입에 뭐 있으면 말 하지 마. …맛은 있다.',
+    '너 오늘 표정이 달라. 꿀떡 들고 오는 날은 늘 그렇더라.',
+    '이건 신당 앞에 두지 마. 내가 자꾸 손이 가니까.',
+    '이 집 떡은 결이 다르던데. 어디서 사 왔어? …안 가르쳐 줘도 돼.',
+    '칭찬은 아니야. 근데 이런 거 챙기는 건 네가 좀 낫더라.',
+    '창룡신이 등 뒤에서 보고 있어. …빨리 하나 더 줘.',
+    '오늘은 여기까지. 내일 또 들고 오면 그때는 내가 먼저 받을게.',
+    '쩝. 손 씻고 와. 떡 부스러기 묻었어.',
+    '먹고 나면 기운이 돌아. 네가 봐도 그렇지?',
+    '이거 하나로 내 하루가 달라지네. …말이 길어졌어. 넘어가.'
+  ];
+  // 누적 개수가 딱 맞을 때만 나오는 특별 대사(마일스톤).
+  var TEEOK_MILESTONE = {
+    1: '첫 꿀떡이네. 이런 건 처음이 제일 무서운 법이야. …잘 먹었다.',
+    5: '다섯 개. 이쯤이면 내 취향 파악했겠네. 계속 그렇게 와.',
+    10: '열 개째. 이거 이제 취미야, 봉사야? …봉사면 받아 주지.',
+    20: '스무 개. 신당 개업 이래 이런 손님은 처음이야. …나쁘지 않아.',
+    30: '서른 개. 이쯤이면 네가 꿀떡 도사야. 인정은 해 줄게.',
+    50: '쉰 개. 이건 거의 떡 공양이야. 창룡신이 네 이름 외우고 있을걸.',
+    100: '백 개. …너 진짜 대단하다. 이건 말로는 못 하겠어. 그냥 계속 와.'
+  };
+  // 누적 개수에 따라 바뀌는 칭호. n은 그 칭호가 시작되는 개수.
+  var TEEOK_STAGES = [
+    { n: 0, name: '빈손 손님', desc: '꿀떡이 아직 하나도 없어' },
+    { n: 1, name: '첫 떡 인연', desc: '첫 꿀떡은 각별한 법이야' },
+    { n: 5, name: '꿀떡 반 장인', desc: '취향은 이제 파악했겠네' },
+    { n: 15, name: '신당 떡 시중꾼', desc: '이제 신당 살림이야' },
+    { n: 30, name: '창룡신의 총애', desc: '용신이 네 이름 외우는 중' },
+    { n: 60, name: '떡 보살', desc: '떡만 보면 웃는 무당' },
+    { n: 100, name: '꿀떡 대신당', desc: '이 경지까지 오다니' }
+  ];
+  var TEEOK_HELLO = [
+    '꿀떡 들고 왔어? …그럼 손부터 내밀어 봐.',
+    '또 와? 오늘은 몇 개 줄 셈이야.',
+    '거기 서 있지 말고 이리 줘. 식으면 맛없어져.'
+  ];
+
+  function tteokToday() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function loadTteok() {
+    var t = null;
+    try { t = JSON.parse(localStorage.getItem(STORE.tteok) || 'null'); } catch (e) { t = null; }
+    if (!t || typeof t !== 'object') t = {};
+    return {
+      v: 1,
+      total: Math.max(0, parseInt(t.total, 10) || 0),
+      day: typeof t.day === 'string' ? t.day : '',
+      today: Math.max(0, parseInt(t.today, 10) || 0),
+      at: parseInt(t.at, 10) || 0,
+      last: (typeof t.last === 'number' && t.last >= 0) ? t.last : -1
+    };
+  }
+  function saveTteok(t) {
+    try { localStorage.setItem(STORE.tteok, JSON.stringify(t)); } catch (e) { }
+  }
+  // 날짜가 바뀌었으면 '오늘'만 0으로. 누적은 그대로 둔다.
+  function rollTteokDay(t) {
+    var today = tteokToday();
+    if (t.day !== today) { t.day = today; t.today = 0; saveTteok(t); }
+    return t;
+  }
+  function tteokStage(total) {
+    var s = TEEOK_STAGES[0];
+    for (var i = 0; i < TEEOK_STAGES.length; i++) if (total >= TEEOK_STAGES[i].n) s = TEEOK_STAGES[i];
+    return s;
+  }
+  function tteokNext(total) {
+    for (var i = 0; i < TEEOK_STAGES.length; i++) if (total < TEEOK_STAGES[i].n) return TEEOK_STAGES[i];
+    return null;
+  }
+  // 바로 앞에 나온 기본 대사는 다시 고르지 않는다.
+  function tteokPickLine(last) {
+    var pool = [];
+    for (var i = 0; i < TEEOK_LINES.length; i++) if (i !== last) pool.push(i);
+    var idx = pool[Math.floor(Math.random() * pool.length)];
+    return { idx: idx, text: TEEOK_LINES[idx] };
+  }
+
+  var tteokFxGen = 0;
+  function tteokBurst() {
+    var fx = $('tteokFx');
+    if (!fx) return;
+    var gen = ++tteokFxGen;
+    fx.innerHTML = '';
+    for (var i = 0; i < 9; i++) {
+      var s = document.createElement('span');
+      s.className = 'fx-bit';
+      s.textContent = i % 2 ? '\u2726' : '\uD83C\uDF61';
+      if (i === 4) s.textContent = '\u2727';
+      s.style.left = (24 + Math.random() * 52) + '%';
+      s.style.top = (50 + Math.random() * 26) + '%';
+      s.style.setProperty('--dx', Math.round((Math.random() * 2 - 1) * 60) + 'px');
+      s.style.setProperty('--rot', Math.round(Math.random() * 100 - 50) + 'deg');
+      s.style.animationDelay = (i * 28) + 'ms';
+      fx.appendChild(s);
+    }
+    var plus = document.createElement('span');
+    plus.className = 'cfx-plus';
+    plus.textContent = '+1';
+    var cfx = $('tteokCountFx');
+    if (cfx) { cfx.innerHTML = ''; cfx.appendChild(plus); }
+    setTimeout(function () { if (tteokFxGen === gen) fx.innerHTML = ''; if (cfx) cfx.innerHTML = ''; }, 1200);
+  }
+
+  function tteokFlashHalo() {
+    var h = document.querySelector('.tteok-halo');
+    if (!h) return;
+    h.classList.remove('flash');
+    void h.offsetWidth;
+    h.classList.add('flash');
+  }
+
+  function tteokPop(el, cls) {
+    if (!el) return;
+    el.classList.remove('pop', 'bump');
+    void el.offsetWidth;  // 애니메이션을 매번 처음부터 다시 틀기 위한 리플로우
+    el.classList.add(cls);
+  }
+
+  function renderTteok(line, animate) {
+    var t = loadTteok();
+    var stage = tteokStage(t.total);
+    var next = tteokNext(t.total);
+    var elToday = $('tteokToday'), elTotal = $('tteokTotal');
+    if (!elToday || !elTotal) return;
+    elToday.textContent = t.today;
+    elTotal.textContent = t.total;
+    $('tteokRank').textContent = stage.name;
+    $('tteokRankSub').textContent = stage.desc;
+    var pct = next ? Math.max(0, Math.min(100, Math.round((t.total - stage.n) / (next.n - stage.n) * 100))) : 100;
+    $('tteokProg').style.width = pct + '%';
+    $('tteokNext').textContent = next
+      ? '다음 칭호 \u300C' + next.name + '\u300D까지 ' + (next.n - t.total) + '개'
+      : '마지막 칭호야. 이 위에 더는 없어.';
+    if (line) {
+      var say = $('tteokSay');
+      say.textContent = line;
+      say.classList.remove('hit');
+      void say.offsetWidth;
+      say.classList.add('hit');
+    }
+    // 헤더 버튼에도 누적 개수를 알려 준다.
+    var btn = $('btnTteok');
+    if (btn) {
+      btn.setAttribute('aria-label', '영휘에게 꿀떡 주기 (누적 ' + t.total + '개)');
+      btn.classList.toggle('has', t.total > 0);
+    }
+    if (animate) { tteokPop($('tteokFace'), 'pop'); tteokPop(elTotal, 'pop'); tteokPop($('tteokFeed'), 'bump'); }
+  }
+
+  function tteokFeed() {
+    var t = rollTteokDay(loadTteok());
+    t.total += 1;
+    t.today += 1;
+    t.at = Date.now();
+    var text;
+    if (TEEOK_MILESTONE[t.total]) {
+      text = TEEOK_MILESTONE[t.total];
+    } else {
+      var pick = tteokPickLine(t.last);
+      text = pick.text;
+      t.last = pick.idx;
+    }
+    saveTteok(t);
+    renderTteok(text, true);
+    tteokFlashHalo();
+    tteokBurst();
+  }
+
+  function openTteok() {
+    var t = rollTteokDay(loadTteok());
+    var line = t.total > 0
+      ? TEEOK_HELLO[Math.floor(Math.random() * TEEOK_HELLO.length)]
+      : TEEOK_HELLO[0];
+    renderTteok(line, false);
+    openSheet('tteokMask', 'tteokSheet');
+  }
+
   /* ============ 샘플 미리보기 (키 없이) ============ */
   function sampleAnswer(question, profile, partnerId, talis) {
     var r = chartOf(profile);
@@ -12862,6 +13247,11 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     });
 
     $('btnSettings').addEventListener('click', openSettings);
+    // 영휘 꿀떡 먹이기
+    $('btnTteok').addEventListener('click', openTteok);
+    $('tteokClose').addEventListener('click', function () { closeSheet('tteokMask', 'tteokSheet'); });
+    $('tteokMask').addEventListener('click', function () { closeSheet('tteokMask', 'tteokSheet'); });
+    $('tteokFeed').addEventListener('click', tteokFeed);
     $('setClose').addEventListener('click', function () { collectSettings(); saveSettings(); closeSheet('setMask', 'setSheet'); renderAll(); });
     $('setMask').addEventListener('click', function () { collectSettings(); saveSettings(); closeSheet('setMask', 'setSheet'); renderAll(); });
     $('setSave').addEventListener('click', function () {
@@ -12931,6 +13321,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
       localStorage.removeItem(STORE.chats);
       localStorage.removeItem(STORE.ui);
       localStorage.removeItem(STORE.pin);
+      localStorage.removeItem(STORE.tteok);
       location.reload();
     });
 
@@ -13048,6 +13439,9 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     renderAll();
     switchTab(state.ui.tab || 'chart');
     autoGrow();
+    // 헤더의 꿀떡 버튼에 누적 개수를 입혀 둔다(시트를 열기 전부터).
+    // 여기서는 저장소를 새로 만들지 않는다 — 첫 꿀떡을 먹일 때만 키가 생긴다.
+    renderTteok('', false);
   }
   function init() {
     load();

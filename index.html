@@ -10969,7 +10969,8 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     chats: 'sujab.chats.v1',
     ui: 'sujab.ui.v1',
     pin: 'sujab.pin.v1',
-    tteok: 'sujab.tteok.v1'
+    tteok: 'sujab.tteok.v1',
+    chatsCleared: 'sujab.chatsClearedAt.v1'
   };
 
   /* ============ 상태 ============ */
@@ -11046,7 +11047,133 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
   }
   function saveProfiles() { localStorage.setItem(STORE.profiles, JSON.stringify(state.profiles)); }
   function saveSettings() { localStorage.setItem(STORE.settings, JSON.stringify(state.settings)); }
-  function saveChats() { localStorage.setItem(STORE.chats, JSON.stringify(state.chats)); }
+
+  /* ============ 상담 기록 이중 저장 (localStorage + IndexedDB 백업) ============
+   * iOS 홈 화면 웹앱(PWA)은 백그라운드 정리 때 localStorage가 통째로 비워지는 일이 있다.
+   * 그래서 기록을 저장할 때마다 같은 내용을 IndexedDB(`sujab_backup`/`kv`/`chats`)에도 남기고,
+   * 앱을 열 때 localStorage의 기록이 비어 있으면 백업에서 되살린다.
+   * 사용자가 직접 지운 기록은 saveChats()가 곧바로 백업에도 반영하고, 전체 초기화는 백업까지 지운다.
+   * 의도적으로 지운 기록이 되살아나지 않도록, 지우기가 일어난 시각(STORE.chatsCleared)보다
+   * 오래된 백업은 복원하지 않는다. */
+  var BACKUP_DB = 'sujab_backup';
+  var BACKUP_STORE = 'kv';
+  var BACKUP_KEY = 'chats';
+  var backupDBPromise = null;
+
+  function openBackupDB() {
+    return new Promise(function (resolve, reject) {
+      if (typeof indexedDB === 'undefined' || !indexedDB) { reject(new Error('indexedDB 없음')); return; }
+      var req = indexedDB.open(BACKUP_DB, 1);
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (db.objectStoreNames && !db.objectStoreNames.contains(BACKUP_STORE)) db.createObjectStore(BACKUP_STORE);
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error('백업 DB를 열지 못했다')); };
+      req.onblocked = function () { reject(new Error('백업 DB가 잠겨 있다')); };
+    });
+  }
+  // 한 연결을 돌려 쓰고 트랜잭션을 차례로 만들어, 늦게 끝난 옛 저장이 새 저장을 덮지 않게 한다.
+  function backupChats(obj) {
+    try {
+      if (!backupDBPromise) backupDBPromise = openBackupDB();
+      backupDBPromise.then(function (db) {
+        try {
+          var tx = db.transaction(BACKUP_STORE, 'readwrite');
+          tx.objectStore(BACKUP_STORE).put({ v: 1, at: Date.now(), chats: obj }, BACKUP_KEY);
+        } catch (e) { backupDBPromise = null; }
+      }).catch(function () { backupDBPromise = null; });
+    } catch (e) { backupDBPromise = null; }
+  }
+  function readChatBackup() {
+    // 백업이 아예 없으면 DB를 새로 만들지 않는다(빈 DB를 매번 만들면 저장공간만 늘어난다).
+    var exists = null;
+    try {
+      if (typeof indexedDB !== 'undefined' && indexedDB && typeof indexedDB.databases === 'function') {
+        exists = indexedDB.databases().then(function (list) {
+          return (list || []).some(function (d) { return d && d.name === BACKUP_DB; });
+        }, function () { return null; });
+      }
+    } catch (e) { exists = null; }
+    return Promise.resolve(exists).then(function (has) {
+      if (has === false) return null;
+      return openBackupDB().then(function (db) {
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(BACKUP_STORE, 'readonly');
+          var get = tx.objectStore(BACKUP_STORE).get(BACKUP_KEY);
+          get.onsuccess = function () {
+            var v = get.result;
+            var chats = v && typeof v === 'object' && v.chats && typeof v.chats === 'object' ? v.chats : null;
+            resolve(chats ? { chats: chats, at: Number(v.at) || 0 } : null);
+          };
+          get.onerror = function () { resolve(null); };
+          tx.oncomplete = function () { try { db.close(); } catch (e) { } };
+          tx.onabort = function () { try { db.close(); } catch (e) { } };
+        } catch (e) { try { db.close(); } catch (e2) { } resolve(null); }
+      });
+      }).catch(function () { return null; });
+    }).catch(function () { return null; });
+  }
+  function closeBackupDB() {
+    var p = backupDBPromise;
+    backupDBPromise = null;
+    if (p) p.then(function (db) { try { db.close(); } catch (e) { } }, function () { });
+  }
+  // 백업 DB를 지운다. 지우기가 끝나면(또는 1.5초가 지나면) done을 부른다.
+  function dropChatBackup(done) {
+    var finished = false;
+    function finish() { if (finished) return; finished = true; if (done) done(); }
+    function del() {
+      try {
+        if (typeof indexedDB === 'undefined' || !indexedDB) { finish(); return; }
+        var req = indexedDB.deleteDatabase(BACKUP_DB);
+        req.onsuccess = finish;
+        req.onerror = finish;
+        req.onblocked = finish;
+      } catch (e) { finish(); return; }
+      setTimeout(finish, 1500);
+    }
+    var p = backupDBPromise;
+    backupDBPromise = null;
+    if (p) p.then(function (db) { try { db.close(); } catch (e) { } del(); }, del); else del();
+  }
+  // 지운 방은 되살리지 않는다는 표시. 백업보다 나중이면 그 백업은 복원하지 않는다.
+  function markChatsCleared() {
+    try { localStorage.setItem(STORE.chatsCleared, String(Date.now())); } catch (e) { }
+  }
+  function chatsClearedAt() {
+    try { return Number(localStorage.getItem(STORE.chatsCleared)) || 0; } catch (e) { return 0; }
+  }
+  function hasAnyChat(obj) {
+    if (!obj || typeof obj !== 'object') return false;
+    return Object.keys(obj).some(function (k) { return Array.isArray(obj[k]) && obj[k].length; });
+  }
+  function restoreChatsFromBackup() {
+    if (hasAnyChat(state.chats)) return;  // localStorage에 이미 내용이 있으면 건드리지 않는다
+    readChatBackup().then(function (backup) {
+      if (!backup || hasAnyChat(state.chats) || !hasAnyChat(backup.chats)) return;
+      if (backup.at && backup.at <= chatsClearedAt()) return;  // 지우기 전의 옛 백업은 되살리지 않는다
+      state.chats = backup.chats;
+      saveChatsLocal();
+      if (pinLocked) {
+        // 잠금 화면이 떠 있으면 말풍선은 풀린 뒤 afterUnlock이 그린다(잠긴 채로 본문을 그리지 않는다).
+        pendingRestoreToast = true;
+      } else {
+        try { renderChat(); } catch (e) { }
+        toast('상담 기록을 백업에서 되살렸다');
+      }
+    }).catch(function () { });
+  }
+  var pendingRestoreToast = false;
+
+  function saveChatsLocal() {
+    try { localStorage.setItem(STORE.chats, JSON.stringify(state.chats)); } catch (e) { }
+  }
+  function saveChats() {
+    saveChatsLocal();
+    backupChats(state.chats);
+  }
   function saveUi() { localStorage.setItem(STORE.ui, JSON.stringify({ activeProfileId: state.ui.activeProfileId, partnerId: state.ui.partnerId, tab: state.ui.tab })); }
 
   /* ============ 기기 잠금 (4자리 PIN) ============
@@ -11595,6 +11722,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     var i = parseInt(idx, 10);
     if (!(i >= 0 && i < msgs.length)) return;
     msgs.splice(i, 1);
+    markChatsCleared();
     saveChats();
     renderChat();
     toast('메시지를 지웠다');
@@ -11613,8 +11741,9 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     var b = $('actClear');
     if (!b) return;
     b.classList.add('confirming');
-    b.textContent = '지울까?';
-    b.setAttribute('aria-label', '한 번 더 누르면 상담 기록을 비웁니다');
+    // 어느 방이 지워지는지 한눈에 보이게: 궁합방이면 '궁합', 자기 방이면 '원국'
+    b.textContent = state.chatPartnerId ? '궁합 다 지울까?' : '원국 다 지울까?';
+    b.setAttribute('aria-label', '한 번 더 누르면 이 방의 상담 기록을 비웁니다');
     if (clearTimer) clearTimeout(clearTimer);
     clearTimer = setTimeout(resetClearBtn, 4000);
   }
@@ -11624,6 +11753,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     var msgs = messagesOf();
     if (!msgs.length) { resetClearBtn(); toast('지울 기록이 없다'); return; }
     msgs.length = 0;
+    markChatsCleared();
     saveChats();
     resetClearBtn();
     renderChat();
@@ -11635,6 +11765,20 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     if (!b) return;
     if (b.classList.contains('confirming')) clearChatAll();
     else armClearBtn();
+  }
+  // 설정의 '상담 기록 지우기'는 지금 고른 사주(현재 프로필)의 방만 지운다.
+  // 채팅 키는 '프로필' 또는 '프로필::궁합상대'라서, 그 접두사로 시작하는 방만 골라 지우고
+  // 다른 사주의 방·다른 사주의 궁합방 기록은 그대로 둔다.
+  function clearProfileChats(pid) {
+    if (!pid) return 0;
+    var removed = 0;
+    Object.keys(state.chats).forEach(function (k) {
+      if (k === pid || k.indexOf(pid + '::') === 0) {
+        if ((state.chats[k] || []).length) removed++;
+        delete state.chats[k];
+      }
+    });
+    return removed;
   }
   function md(text) {
     var s = esc(text);
@@ -13310,8 +13454,14 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     });
 
     $('setClearChat').addEventListener('click', function () {
-      if (!confirm('이 프로필의 상담 기록을 지울까?')) return;
-      state.chats = {};
+      var pid = state.ui.activeProfileId;
+      var p = pid ? getProfile(pid) : null;
+      if (!p) { toast('지울 상담 기록이 없다'); return; }
+      if (state.streaming) { toast('답변 오는 중이야. 끝나고 지워.'); return; }
+      if (!confirm('"' + (p.name || '이 사주') + '"의 상담 기록만 지울까?\n다른 사주와 궁합방 기록은 그대로 남는다.')) return;
+      var removed = clearProfileChats(pid);
+      if (!removed) { toast('지울 상담 기록이 없다'); return; }
+      markChatsCleared();
       saveChats(); renderChat(); toast('상담 기록을 지웠다');
     });
     $('setReset').addEventListener('click', function () {
@@ -13322,7 +13472,10 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
       localStorage.removeItem(STORE.ui);
       localStorage.removeItem(STORE.pin);
       localStorage.removeItem(STORE.tteok);
-      location.reload();
+      // 인덱스DB 백업도 함께 지운다. 지우기가 끝날 때까지 새로고침을 미루고,
+      // 혹시 DB가 지워지지 않아도 지우기 시각을 남겨 옛 백업이 복원되지 않게 한다.
+      markChatsCleared();
+      dropChatBackup(function () { location.reload(); });
     });
 
     // 프로필 시트
@@ -13439,6 +13592,8 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     renderAll();
     switchTab(state.ui.tab || 'chart');
     autoGrow();
+    // 백업에서 기록을 되살렸다면 잠금이 풀린 지금 알려 준다.
+    if (pendingRestoreToast) { pendingRestoreToast = false; toast('상담 기록을 백업에서 되살렸다'); }
     // 헤더의 꿀떡 버튼에 누적 개수를 입혀 둔다(시트를 열기 전부터).
     // 여기서는 저장소를 새로 만들지 않는다 — 첫 꿀떡을 먹일 때만 키가 생긴다.
     renderTteok('', false);
@@ -13447,6 +13602,8 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     load();
     bindEvents();
     bindPinPad();
+    // localStorage가 비었으면 IndexedDB 백업에서 상담 기록을 되살린다(비동기).
+    try { restoreChatsFromBackup(); } catch (e) { }
     if (hasPin()) { lockScreen(); return; }  // 잠금이 걸려 있으면 풀릴 때까지 본문을 그리지 않는다
     afterUnlock();
   }

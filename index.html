@@ -12453,7 +12453,10 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
   // 고른 사진 한 장을 줄여서 base64로 돌려준다. 실패하면 reject.
   function resizePhoto(file) {
     return new Promise(function (resolve, reject) {
-      if (!file || !/^image\//.test(String(file.type || ''))) { reject(new Error('IMAGE_ONLY')); return; }
+      // 아이폰 앨범에서 고른 사진은 type이 비어 오는 경우가 있다(HEIC 등). 그러면 디코딩에 맡기고,
+      // 이미지가 아닌 종류가 분명한 파일만 걸러 낸다.
+      var ftype = String(file && file.type || '');
+      if (!file || (ftype && !/^image\//.test(ftype))) { reject(new Error('IMAGE_ONLY')); return; }
       var url;
       try { url = URL.createObjectURL(file); } catch (e) { reject(new Error('IMAGE_FAIL')); return; }
       var img = new Image();

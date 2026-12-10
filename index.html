@@ -547,6 +547,65 @@ a { color: var(--blue); text-decoration: none; }
 }
 .send:disabled { opacity: .45; box-shadow: none; }
 
+/* ---------------- 사진 첨부 ---------------- */
+/* 입력줄은 그대로 두고, 미리보기 줄만 입력줄 위에 한 줄 더 앉힌다(flex-wrap). */
+.composer { flex-wrap: wrap; }
+.photo-draft { flex: 1 0 100%; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 0 0 2px; }
+.photo-draft[hidden] { display: none; }
+.pd-list { display: flex; gap: 10px; align-items: flex-start; overflow-x: auto; padding: 7px 7px 1px 1px; scrollbar-width: none; }
+.pd-list::-webkit-scrollbar { display: none; }
+.pd-thumb { position: relative; flex: 0 0 58px; width: 58px; height: 58px; }
+.pd-thumb img {
+  display: block; width: 58px; height: 58px; object-fit: cover; border-radius: 11px;
+  border: 1px solid rgba(140, 170, 230, .38); background: rgba(10, 18, 36, .8);
+}
+.pd-x {
+  position: absolute; top: -7px; right: -7px; width: 21px; height: 21px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 12px; line-height: 1;
+  color: #e8f0ff; background: #23334f; border: 1px solid rgba(170, 200, 245, .55);
+  box-shadow: 0 2px 6px -2px rgba(0, 0, 0, .8);
+}
+.pd-x:active { background: #35507b; }
+.pd-hint { font-size: 10.5px; line-height: 1.5; color: var(--muted2); padding-left: 2px; }
+.pd-hint.warn { color: #f0cd96; }
+.attach {
+  width: 44px; height: 44px; flex: 0 0 44px; border-radius: 13px;
+  display: grid; place-items: center;
+  color: #a8c4f2; background: rgba(16, 27, 50, .92);
+  border: 1px solid var(--line2);
+  transition: .16s var(--ease);
+}
+.attach:active { transform: scale(.96); background: rgba(77, 140, 255, .18); }
+.attach.on { color: #dbe9ff; border-color: rgba(77, 140, 255, .55); background: rgba(77, 140, 255, .14); }
+
+/* 말풍선 안에 들어간 사진 */
+.bubble-photos { display: flex; flex-wrap: wrap; gap: 6px; }
+.bubble-photos + .bubble-txt { display: block; margin-top: 7px; }
+.bubble-photos + .bubble-txt:empty { display: none; }
+.msg-photo {
+  display: block; width: 186px; max-width: 100%; height: auto; max-height: 240px;
+  object-fit: cover; border-radius: 10px; cursor: zoom-in;
+  border: 1px solid rgba(140, 170, 230, .22); background: rgba(8, 14, 28, .7);
+}
+.msg.me .msg-photo { border-color: rgba(217, 184, 114, .28); }
+/* 여러 장은 정사각 썸네일로 두 장씩 나란히 — 말풍선이 세로로 길어지지 않게 */
+.bubble-photos.multi { display: grid; grid-template-columns: repeat(2, 132px); gap: 5px; }
+.bubble-photos.multi .msg-photo { width: 132px; height: 132px; max-height: none; }
+/* 사진을 크게 보는 화면 */
+.photo-view {
+  position: fixed; inset: 0; z-index: 70; display: none;
+  place-items: center; padding: max(18px, var(--safe-t)) 14px calc(18px + var(--safe-b));
+  background: rgba(3, 7, 16, .93); backdrop-filter: blur(6px);
+}
+.photo-view.on { display: grid; }
+.photo-view img { max-width: 100%; max-height: 100%; border-radius: 12px; box-shadow: 0 18px 44px -18px #000; }
+.photo-view .pv-x {
+  position: absolute; right: 14px; top: calc(12px + var(--safe-t));
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 15px; color: #eaf2ff; background: rgba(24, 37, 64, .92);
+  border: 1px solid rgba(160, 190, 240, .4);
+}
+
 .banner {
   display: flex; gap: 8px; align-items: flex-start;
   margin: 10px 14px 0; padding: 9px 11px;
@@ -1175,9 +1234,17 @@ try { if (localStorage.getItem('sujab.pin.v1')) document.documentElement.classLi
       <button id="actClear" class="ca-clear" type="button" aria-label="상담 기록 비우기">비우기</button>
     </div>
     <div class="msgs" id="msgs"></div>
-    <div class="composer">
+    <div class="composer" id="composer">
+      <div class="photo-draft" id="photoDraft" hidden>
+        <div class="pd-list" id="pdList"></div>
+        <div class="pd-hint" id="pdHint"></div>
+      </div>
+      <button class="attach" id="btnPhoto" type="button" aria-label="사진 첨부" title="사진 첨부">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 8.6h2.5l1.4-2.3h7.8l1.4 2.3h2.5v10.1H4.2z"/><circle cx="12" cy="13.3" r="3.3"/></svg>
+      </button>
       <textarea id="input" rows="1" placeholder="장영휘에게 물어보기" enterkeyhint="send"></textarea>
       <button class="send" id="btnSend" aria-label="보내기">↑</button>
+      <input type="file" id="photoInput" accept="image/*" multiple hidden>
     </div>
   </main>
 
@@ -1329,7 +1396,7 @@ try { if (localStorage.getItem('sujab.pin.v1')) document.documentElement.classLi
 
       <div class="set-group">
         <h3>AI 연결</h3>
-        <p class="desc">키는 이 기기 브라우저(localStorage)에만 저장되고 서버로 보내지 않습니다.</p>
+        <p class="desc">키는 이 기기 브라우저(localStorage)에만 저장되고 서버로 보내지 않습니다. 사진은 Gemini·OpenAI·OpenRouter·직접입력에서 볼 수 있고, Groq(무료)는 글만 읽습니다.</p>
         <div class="seg" id="setModeSeg" style="margin-bottom:10px">
           <button data-v="gemini" class="on">Gemini</button>
           <button data-v="groq">Groq (무료)</button>
@@ -1435,6 +1502,12 @@ try { if (localStorage.getItem('sujab.pin.v1')) document.documentElement.classLi
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- ===================== 사진 크게 보기 ===================== -->
+<div class="photo-view" id="photoView" role="dialog" aria-modal="true" aria-label="보낸 사진 크게 보기" hidden>
+  <img id="photoViewImg" alt="보낸 사진">
+  <button class="pv-x" id="photoViewClose" type="button" aria-label="닫기">✕</button>
+</div>
 
 <!-- ===================== 기기 잠금 (4자리 PIN) ===================== -->
 <div class="pin-lock" id="pinLock" role="dialog" aria-modal="true" aria-labelledby="pinTitle" hidden>
@@ -10982,7 +11055,8 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     chartCache: {},
     streaming: false,
     abort: null,
-    aiNote: ''
+    aiNote: '',
+    saveError: false
   };
 
   function defaultSettings() {
@@ -11060,15 +11134,23 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
   var BACKUP_KEY = 'chats';
   var backupDBPromise = null;
 
-  function openBackupDB() {
+  function openBackupDB(wantVersion) {
     return new Promise(function (resolve, reject) {
       if (typeof indexedDB === 'undefined' || !indexedDB) { reject(new Error('indexedDB 없음')); return; }
-      var req = indexedDB.open(BACKUP_DB, 1);
+      var req = wantVersion ? indexedDB.open(BACKUP_DB, wantVersion) : indexedDB.open(BACKUP_DB, 1);
       req.onupgradeneeded = function () {
         var db = req.result;
         if (db.objectStoreNames && !db.objectStoreNames.contains(BACKUP_STORE)) db.createObjectStore(BACKUP_STORE);
       };
-      req.onsuccess = function () { resolve(req.result); };
+      req.onsuccess = function () {
+        var db = req.result;
+        // 다른 도구·시험이 스토어 없이 v1 DB를 만들어 둔 경우, 같은 버전으로 다시 열면 onupgradeneeded가
+        // 불리지 않아 영영 스토어가 없다(백업이 조용히 실패한다). 그럴 때는 버전을 올려 스토어를 만들고 다시 연다.
+        if (db.objectStoreNames && db.objectStoreNames.contains(BACKUP_STORE)) { resolve(db); return; }
+        var next = (db.version || 1) + 1;
+        try { db.close(); } catch (e) { }
+        openBackupDB(next).then(resolve, reject);
+      };
       req.onerror = function () { reject(req.error || new Error('백업 DB를 열지 못했다')); };
       req.onblocked = function () { reject(new Error('백업 DB가 잠겨 있다')); };
     });
@@ -11168,7 +11250,8 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
   var pendingRestoreToast = false;
 
   function saveChatsLocal() {
-    try { localStorage.setItem(STORE.chats, JSON.stringify(state.chats)); } catch (e) { }
+    try { localStorage.setItem(STORE.chats, JSON.stringify(state.chats)); }
+    catch (e) { state.saveError = true; }  // 사진이 많아 용량을 넘기면 화면에서 알린다(앱은 멈추지 않는다).
   }
   function saveChats() {
     saveChatsLocal();
@@ -11659,7 +11742,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
       html += aiBubble('왔네. 사주는 다 봐 뒀어. 뭐 궁금한지 말해 봐.');
     } else {
       msgs.forEach(function (m, i) {
-        html += m.role === 'user' ? userBubble(m.content, i) : aiBubble(m.content, m.sample && !m.error, i, false, isRestBubble(m), m.talis);
+        html += m.role === 'user' ? userBubble(m, i) : aiBubble(m.content, m.sample && !m.error, i, false, isRestBubble(m), m.talis);
       });
     }
     if (state.streaming) html += aiBubble('<span class="typing"><i></i><i></i><i></i></span>' +
@@ -11667,6 +11750,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     box.innerHTML = html;
     box.scrollTop = box.scrollHeight;
     bindMsgTools();
+    bindPhotoViews();
     bindTalisSaves();
     renderBanner();
     renderChatCtx();
@@ -11689,8 +11773,18 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
       (idx == null || idx < 0 ? '' : msgTools(idx, 'ai')) +
       '</div></div>';
   }
-  function userBubble(text, idx) {
-    return '<div class="msg me"><div class="me-col"><div class="bubble">' + esc(text) + '</div>' +
+  function userBubble(m, idx) {
+    // 사진을 보낸 줄은 말풍선 안에 사진이 먼저 오고, 글은 그 아래에 붙는다. 사진만 보낸 줄은 글 없이 사진만.
+    var text = typeof m === 'string' ? m : ((m && m.content) || '');
+    var imgs = (m && m.imgs && m.imgs.length) ? m.imgs : [];
+    var photos = '';
+    if (imgs.length) {
+      photos = '<div class="bubble-photos' + (imgs.length > 1 ? ' multi' : '') + '">' + imgs.map(function (im, j) {
+        return '<img class="msg-photo" src="' + dataUrlOf(im) + '" alt="보낸 사진 ' + (j + 1) + '" loading="lazy" decoding="async" data-photo="' + idx + ':' + j + '">';
+      }).join('') + '</div>';
+    }
+    return '<div class="msg me"><div class="me-col"><div class="bubble' + (imgs.length ? ' has-photo' : '') + '">' + photos +
+      (text ? (imgs.length ? '<span class="bubble-txt">' + esc(text) + '</span>' : esc(text)) : '') + '</div>' +
       (idx == null || idx < 0 ? '' : msgTools(idx, 'me')) + '</div></div>';
   }
   // 말풍선 아래 작은 액션 줄: 내 질문엔 삭제만, 장영휘 답변엔 복사 + 삭제
@@ -11713,6 +11807,26 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
         deleteMessage(b.getAttribute('data-del'));
       });
     });
+  }
+  // 말풍선 속 사진을 누르면 화면 가득 크게 띄운다(저장본은 1024px이라 말풍선에서는 작게만 보인다).
+  function bindPhotoViews() {
+    document.querySelectorAll('.msg-photo').forEach(function (img) {
+      img.addEventListener('click', function () { openPhotoView(img.getAttribute('src')); });
+    });
+  }
+  function openPhotoView(src) {
+    var box = $('photoView'), img = $('photoViewImg');
+    if (!box || !img || !src) return;
+    img.src = src;
+    box.hidden = false;
+    box.classList.add('on');
+  }
+  function closePhotoView() {
+    var box = $('photoView'), img = $('photoViewImg');
+    if (!box) return;
+    box.classList.remove('on');
+    box.hidden = true;
+    if (img) img.removeAttribute('src');
   }
   /* ---------- 상담 기록 지우기 ---------- */
   // 한 줄만 지운다. 저장은 바로, 화면·기록 개수는 renderChat이 다시 그린다.
@@ -11867,7 +11981,20 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     if (state.settings.mode === 'groq') return '';
     return ex.slice(0, EXAMPLES_MAX_CHARS);
   }
-  function buildSystemPrompt(profile, partnerId, withTalisman) {
+  /* 사진 리액션 지침 — 사진이 실린 요청에서만 붙인다.
+   * 일상 사진(음식·풍경·소품·일상 순간)에 장영휘답게 반응하되, 사진 한 장으로 관상·사주를 억지로 풀지 않게 잡아 준다.
+   * Groq은 글자 전용이고 무료 TPM 8,000 예산도 빠듯하므로 붙이지 않는다(사진 턴은 Groq에서 전송 자체를 막는다). */
+  var PHOTO_BLOCK = [
+    '# 사진',
+    '이번 대화에 {{user}}가 보낸 사진이 들어 있다. 이건 점사 자료가 아니라 {{user}}가 지금 보여 주고 싶은 삶의 한 장면이다.',
+    '1. 사진을 실제로 본 것처럼 반응한다. 보이는 것(음식·풍경·물건·표정·분위기·색)을 한두 개 집어 말한다. 사진에 없는 것을 지어내지 않는다.',
+    '2. 사진 한 장으로 관상·손금·사주를 억지로 풀지 않는다. {{user}}가 물었을 때만 짚고, 아니면 일상 대화처럼 받는다.',
+    '3. 오늘 일진이나 오행 기운은 한 줄까지만 가볍게 얹는다. 억지로 사주풀이로 끌고 가지 않는다.',
+    '4. 사진과 함께 온 질문이 있으면 그 질문이 우선이다. 질문이 없으면 짧은 감상 한두 문장으로 받고, 惠상은 챙기듯 한마디 붙인다.',
+    '5. “사진을 보니” 같은 예고로 시작하지 않는다. 첫 문장에서 바로 반응한다. 말투·서식 금지 규칙은 그대로다.'
+  ].join('\n');
+
+  function buildSystemPrompt(profile, partnerId, withTalisman, withPhotos) {
     var r = chartOf(profile);
     if (!r || r.error) return null;
     var c = r.chart;
@@ -11931,6 +12058,10 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
         out.push('부적을 청했으면 답변 맨 끝에 [[TALISMAN:{"theme":"수면|시험|재물|연애|액막이|평온","title":"부적 이름","hanja":"한자 넉 자","wish":"소원 한 줄","blessing":"네가 건 주문 한 줄","element":"목·화·토·금·수 중 하나"}]] 한 줄을 붙인다. 태그는 말로 읽지 않고 본문에 두지 않는다. 부적은 원국의 오행과 청한 사연에 맞춰 고르고, 카드는 앱이 그린다.');
       }
     }
+    if (withPhotos && state.settings.mode !== 'groq') {
+      out.push('');
+      out.push(PHOTO_BLOCK.split('{{user}}').join(honorific));
+    }
     return out.join('\n');
   }
 
@@ -11944,9 +12075,18 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
   }
 
   function buildHistory(msgs) {
-    return msgs.filter(function (m) { return !m.sample; }).slice(-12).map(function (m) {
-      return { role: m.role, content: m.content };
+    var hist = msgs.filter(function (m) { return !m.sample; }).slice(-12).map(function (m) {
+      return { role: m.role, content: m.content, imgs: (m.imgs && m.imgs.length) ? m.imgs : null };
     });
+    // 惠상록 전체에 사진을 다 실으면 요청이 무거워진다(12턴 × 1024px).
+    // 긴 문맥을 이어가는 데 필요한 만큼만 남기고, 최근 사진 두 턴만 이미지로 보낸다.
+    var kept = 0;
+    for (var i = hist.length - 1; i >= 0; i--) {
+      if (!hist[i].imgs) continue;
+      kept++;
+      if (kept > PHOTO_KEEP_TURNS) hist[i].imgs = null;
+    }
+    return hist;
   }
 
   async function callAI(cfg, systemPrompt, history, onDelta, signal, onStatus) {
@@ -12028,8 +12168,15 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
   }
 
   async function callGemini(cfg, systemPrompt, history, onDelta, signal, onStatus) {
+    // 사진은 Gemini의 inlineData 파트로 같은 턴의 글 뒤에 붙인다.
     var contents = history.map(function (m) {
-      return { role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] };
+      var parts = [];
+      if (m.content) parts.push({ text: m.content });
+      (m.imgs || []).forEach(function (im) {
+        parts.push({ inlineData: { mimeType: im.mime || 'image/jpeg', data: im.data } });
+      });
+      if (!parts.length) parts.push({ text: ' ' });
+      return { role: m.role === 'assistant' ? 'model' : 'user', parts: parts };
     });
     var primary = cfg.model || MODELS.gemini[0];
     var chain = geminiChain(primary);
@@ -12094,7 +12241,9 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
       while (hist.length && hist[0].role !== 'user') hist = hist.slice(1);
       var body = {
         model: model,
-        messages: [{ role: 'system', content: systemPrompt }].concat(hist),
+        messages: [{ role: 'system', content: systemPrompt }].concat(hist.map(function (m) {
+          return { role: m.role, content: openAIContent(m, cfg.mode) };
+        })),
         stream: true, temperature: temperature, max_tokens: maxTokens
       };
       // gpt-oss는 추론 모델이라 max_tokens 안에서 숨은 reasoning 토큰과 본문(content) 토큰을 함께 쓴다.
@@ -12243,30 +12392,193 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     return statusError(res.status);
   }
 
+  /* ============ 사진 (일상 사진 보내기) ============
+   * 아이폰 앨범·카메라에서 고른 사진을 말풍선에 첨부한다.
+   *  · 브라우저 Canvas로 긴 변 1024px·JPEG 0.8로 줄여 API payload와 localStorage/IndexedDB 부담을 줄인다.
+   *    그래도 한 장이 무거우면(≈520KB 초과) 품질·크기를 더 낮춰 다시 인코딩한다.
+   *  · 상담 기록에는 `imgs: [{mime, data, w, h, name}]`로 저장된다(base64). 말풍선 삭제·비우기·전체 초기화에서
+   *    글과 함께 지워지고, IndexedDB 백업에도 같은 내용이 들어간다.
+   *  · Gemini는 inlineData, OpenAI 호환(OpenAI·OpenRouter·직접입력)은 image_url 배열로 보낸다.
+   *    Groq(무료·글자 전용)는 사진을 못 보므로, 사진을 붙인 채 Groq로 보내려 하면 전송하지 않고 영휘 말투로 안내한다. */
+  var PHOTO_MAX_SIDE = 1024;        // 긴 변 최대 길이(px)
+  var PHOTO_QUALITY = 0.8;          // JPEG 품질
+  var PHOTO_MAX_COUNT = 3;          // 한 번에 붙일 수 있는 장수
+  var PHOTO_KEEP_TURNS = 2;         // AI에 보낼 때 이미지를 남기는 최근 사진 턴 수
+  var PHOTO_MAX_BYTES = 520 * 1024; // 한 장 base64 상한 — 넘으면 더 줄여 다시 인코딩
+  var photoDraft = [];              // 전송 전 미리보기용
+
+  function dataUrlOf(im) { return 'data:' + (im.mime || 'image/jpeg') + ';base64,' + im.data; }
+  function b64Bytes(b64) { return Math.floor(String(b64 || '').length * 3 / 4); }
+  // 이 기기에 쌓인 사진 용량(바이트). 저장 공간이 빠듯해지기 전에 미리 알린다.
+  function chatPhotoBytes() {
+    var total = 0;
+    Object.keys(state.chats || {}).forEach(function (k) {
+      (state.chats[k] || []).forEach(function (m) {
+        if (m && m.imgs) m.imgs.forEach(function (im) { total += b64Bytes(im.data); });
+      });
+    });
+    return total;
+  }
+  function fmtBytes(n) {
+    if (!n) return '0KB';
+    return n >= 1024 * 1024 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
+  }
+  // OpenAI 호환 본문: 사진이 있으면 content를 [{type:'text'}, {type:'image_url', …}] 배열로 만든다.
+  // Groq은 글자 전용이라 사진을 빼고 글만 보낸다(다른 모드에서 보낸 사진이 惠상록에 남아 있어도 요청이 깨지지 않게).
+  function openAIContent(m, mode) {
+    var imgs = (m.imgs && m.imgs.length) ? m.imgs : null;
+    if (!imgs || mode === 'groq') return m.content;
+    var parts = [];
+    if (m.content) parts.push({ type: 'text', text: m.content });
+    imgs.forEach(function (im) {
+      parts.push({ type: 'image_url', image_url: { url: dataUrlOf(im) } });
+    });
+    return parts;
+  }
+
+  function drawJpeg(img, w, h, quality) {
+    var cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    var g = cv.getContext('2d');
+    // 투명 PNG를 JPEG로 바꿔도 검게 죽지 않게 바탕을 칠해 둔다.
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, w, h);
+    if ('imageSmoothingEnabled' in g) g.imageSmoothingEnabled = true;
+    try { g.imageSmoothingQuality = 'high'; } catch (e) { }
+    g.drawImage(img, 0, 0, w, h);
+    var dataUrl = cv.toDataURL('image/jpeg', quality);
+    return { data: dataUrl.slice(dataUrl.indexOf(',') + 1), w: w, h: h };
+  }
+
+  // 고른 사진 한 장을 줄여서 base64로 돌려준다. 실패하면 reject.
+  function resizePhoto(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(String(file.type || ''))) { reject(new Error('IMAGE_ONLY')); return; }
+      var url;
+      try { url = URL.createObjectURL(file); } catch (e) { reject(new Error('IMAGE_FAIL')); return; }
+      var img = new Image();
+      var done = false;
+      function clean() { try { URL.revokeObjectURL(url); } catch (e) { } }
+      function fail(err) { if (done) return; done = true; clean(); reject(err || new Error('IMAGE_FAIL')); }
+      img.onerror = function () { fail(new Error('IMAGE_FAIL')); };
+      img.onload = function () {
+        if (done) return;
+        try {
+          var sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+          if (!sw || !sh) { fail(new Error('IMAGE_FAIL')); return; }
+          var scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(sw, sh));
+          var w = Math.max(1, Math.round(sw * scale)), h = Math.max(1, Math.round(sh * scale));
+          var quality = PHOTO_QUALITY;
+          var out = drawJpeg(img, w, h, quality);
+          var guard = 0;
+          while (b64Bytes(out.data) > PHOTO_MAX_BYTES && guard < 5) {
+            guard++;
+            quality = Math.max(0.55, quality - 0.08);
+            w = Math.max(1, Math.round(w * 0.82)); h = Math.max(1, Math.round(h * 0.82));
+            out = drawJpeg(img, w, h, quality);
+          }
+          done = true; clean();
+          resolve({ mime: 'image/jpeg', data: out.data, w: out.w, h: out.h, name: String(file.name || ''), bytes: b64Bytes(out.data) });
+        } catch (e) { fail(e); }
+      };
+      img.src = url;
+    });
+  }
+
+  // 전송 전 미리보기 줄(썸네일 + × + 안내). 사진이 없으면 줄 자체를 숨긴다.
+  function renderPhotoDraft() {
+    var wrap = $('photoDraft'), list = $('pdList'), hint = $('pdHint'), btn = $('btnPhoto');
+    if (!wrap || !list || !hint) return;
+    if (btn) btn.classList.toggle('on', photoDraft.length > 0);
+    if (!photoDraft.length) {
+      wrap.hidden = true;
+      list.innerHTML = '';
+      hint.textContent = '';
+      hint.classList.remove('warn');
+      return;
+    }
+    wrap.hidden = false;
+    list.innerHTML = photoDraft.map(function (im, i) {
+      return '<div class="pd-thumb"><img src="' + dataUrlOf(im) + '" alt="첨부 사진 ' + (i + 1) + ' 미리보기">' +
+        '<button class="pd-x" type="button" data-pdx="' + i + '" aria-label="첨부 사진 빼기">×</button></div>';
+    }).join('');
+    var total = photoDraft.reduce(function (n, im) { return n + (im.bytes || 0); }, 0);
+    if (state.settings && state.settings.mode === 'groq') {
+      hint.textContent = '지금 비상용(Groq) 모드라 사진은 못 봐. ⚙ 설정에서 Gemini로 바꾸면 같이 본다.';
+      hint.classList.add('warn');
+    } else {
+      hint.textContent = '사진 ' + photoDraft.length + '장 · ' + fmtBytes(total) + ' · 보내면 이 대화에 남는다';
+      hint.classList.remove('warn');
+      var stored = chatPhotoBytes();
+      if (stored > 2 * 1024 * 1024) {
+        hint.textContent += ' · 쌓인 사진 ' + fmtBytes(stored) + ', 저장 공간이 빠듯해. 예전 사진 대화를 지우면 안전해.';
+        hint.classList.add('warn');
+      }
+    }
+  }
+  function addPhotoFiles(files) {
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length) return Promise.resolve();
+    var room = PHOTO_MAX_COUNT - photoDraft.length;
+    if (room <= 0) { toast('사진은 한 번에 ' + PHOTO_MAX_COUNT + '장까지야'); return Promise.resolve(); }
+    if (list.length > room) toast('사진은 한 번에 ' + PHOTO_MAX_COUNT + '장까지라 ' + room + '장만 붙였어');
+    list = list.slice(0, room);
+    return list.reduce(function (p, file) {
+      return p.then(function () {
+        return resizePhoto(file).then(function (im) {
+          im.id = 'ph' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+          photoDraft.push(im);
+          renderPhotoDraft();
+        }, function (err) {
+          toast(err && err.message === 'IMAGE_ONLY' ? '사진 파일만 붙일 수 있어' : '이 사진은 못 읽었어. 다른 걸로 해 봐.');
+        });
+      });
+    }, Promise.resolve());
+  }
+
   /* ============ 메시지 전송 ============ */
   async function sendMessage(text, opts) {
     opts = opts || {};
     if (state.streaming) return;
     text = (text || '').trim();
-    if (!text) return;
+    var photos = photoDraft.slice();
+    if (!text && !photos.length) return;
     var p = activeProfile();
     if (!p) { toast('먼저 사주를 넣어라'); openProfileSheet(null); return; }
 
+    var cfg = apiConfig();
+    // Groq은 글자만 읽는 비상용 모델이라 사진을 못 본다. 에러를 내는 대신 영휘 말투로 알리고 전송을 막는다
+    // (입력한 글과 붙인 사진은 그대로 두어, 설정에서 Gemini로 바꾼 뒤 바로 보낼 수 있게 한다).
+    if (photos.length && cfg.mode === 'groq') {
+      toast('지금은 비상용(Groq) 모드라 사진을 못 봐. 설정(⚙)에서 Gemini로 바꾸면 사진까지 같이 본다.');
+      return;
+    }
+
     if (opts.partnerId) state.chatPartnerId = opts.partnerId;
     var msgs = messagesOf();
-    msgs.push({ role: 'user', content: text, ts: Date.now() });
+    var um = { role: 'user', content: text, ts: Date.now() };
+    if (photos.length) {
+      // 가벼운 값만 남긴다(파일 객체·미리보기용 id는 저장하지 않는다).
+      um.imgs = photos.map(function (im) {
+        return { mime: im.mime || 'image/jpeg', data: im.data, w: im.w, h: im.h, name: im.name || '' };
+      });
+    }
+    msgs.push(um);
+    if (photos.length) { photoDraft = []; renderPhotoDraft(); }
     saveChats();
+    if (state.saveError) { state.saveError = false; toast('사진이 많아 저장 공간이 부족해. 예전 사진 대화를 지우고 다시 보내 봐.'); }
     $('input').value = '';
     autoGrow();
     renderChat();
 
-    var cfg = apiConfig();
     var hasKey = !!cfg.key || (cfg.mode === 'custom' && cfg.baseUrl);
     state.streaming = true;
     state.abort = new AbortController();
     renderChat();
 
     var history = buildHistory(msgs);
+    // 이번 요청(최근 사진 턴)에 이미지가 실려 있는지 — 있으면 사진 리액션 지침을 프롬프트에 붙인다.
+    var hasPhoto = cfg.mode !== 'groq' && history.some(function (m) { return !!(m.imgs && m.imgs.length); });
     var answer = '';
     // 부적을 청했는지 먼저 본다. 청했으면 카드 데이터를 미리 만들고, AI가 태그를 냈으면 그 값으로 다시 만든다.
     var cr = chartOf(p);
@@ -12277,7 +12589,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     try {
       if (!hasKey) {
         await sleep(520);
-        answer = sampleAnswer(text, p, state.chatPartnerId, talis);
+        answer = sampleAnswer(text, p, state.chatPartnerId, talis, photos.length);
         var sm = { role: 'assistant', content: answer, ts: Date.now(), sample: true };
         if (talis) sm.talis = talis;
         msgs.push(sm);
@@ -12286,7 +12598,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
         renderChat();
         return;
       }
-      var sys = buildSystemPrompt(p, state.chatPartnerId, wantsTalis);
+      var sys = buildSystemPrompt(p, state.chatPartnerId, wantsTalis, hasPhoto);
       if (!sys) throw new Error('원국을 계산할 수 없네. 사주 한번 다시 확인해 봐.');
       // 말투 보정 블록은 어느 모드든 붙인다. 같은 페르소나라도 모델이 바뀌면 말투가 달라 보이는 걸 막는다.
       sys += '\n\n' + toneBlock();
@@ -12991,7 +13303,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
   }
 
   /* ============ 샘플 미리보기 (키 없이) ============ */
-  function sampleAnswer(question, profile, partnerId, talis) {
+  function sampleAnswer(question, profile, partnerId, talis, photoCount) {
     var r = chartOf(profile);
     if (r.error) return '사주를 계산할 수 없네. 생년월일 다시 확인해 봐.';
     var c = r.chart;
@@ -13000,6 +13312,16 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     var dm = c.dayGan, dme = c.dayGanElem;
     var sipsinTop = topSipsin(c);
     var today = SajuEngine.todayInfo(new Date());
+
+    // 사진은 샘플 모드에서 실제로 볼 수 없다. 사진을 못 봤다는 사실을 숨기지 않고 영휘 말투로 짚는다.
+    if (photoCount) {
+      lines.push('사진 ' + photoCount + '장 왔네. 손에 받았어.');
+      lines.push('근데 지금은 샘플 미리보기라 눈이 흐려. 설정(⚙)에서 API 키를 넣으면 네가 뭘 찍었는지 직접 보고 말해 줄게.');
+      lines.push('일상 사진이면 그걸로 충분해. 밥 먹은 거, 하늘, 사 온 물건, 발밑에 굴러다니는 것까지 다 보내. 오늘 ' + today.ganji +
+        '일이라 ' + (c.missingElems.length ? '비어 있던 ' + c.missingElems.join('·') + ' 기운이 살짝 풀리는 날이야. ' : '기운이 고르게 도는 날이야. ') +
+        '그런 날 찍힌 건 이유가 있어.');
+      return lines.join('\n');
+    }
 
     if (wantsTalisman(q) && talis) {
       var tth = TALISMAN_THEMES[talis.theme] || TALISMAN_THEMES.calm;
@@ -13141,7 +13463,9 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     head.push('기록: ' + new Date().toLocaleString('ko-KR'));
     head.push('');
     var body = msgs.map(function (m) {
-      return (m.role === 'user' ? '**나**' : '**장영휘**') + '\n\n' + m.content;
+      var t = m.content || '';
+      if (m.imgs && m.imgs.length) t = (t ? t + '\n\n' : '') + '[사진 ' + m.imgs.length + '장]';
+      return (m.role === 'user' ? '**나**' : '**장영휘**') + '\n\n' + t;
     }).join('\n\n---\n\n');
     return head.join('\n') + body;
   }
@@ -13396,11 +13720,11 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     $('tteokClose').addEventListener('click', function () { closeSheet('tteokMask', 'tteokSheet'); });
     $('tteokMask').addEventListener('click', function () { closeSheet('tteokMask', 'tteokSheet'); });
     $('tteokFeed').addEventListener('click', tteokFeed);
-    $('setClose').addEventListener('click', function () { collectSettings(); saveSettings(); closeSheet('setMask', 'setSheet'); renderAll(); });
-    $('setMask').addEventListener('click', function () { collectSettings(); saveSettings(); closeSheet('setMask', 'setSheet'); renderAll(); });
+    $('setClose').addEventListener('click', function () { collectSettings(); saveSettings(); closeSheet('setMask', 'setSheet'); renderAll(); renderPhotoDraft(); });
+    $('setMask').addEventListener('click', function () { collectSettings(); saveSettings(); closeSheet('setMask', 'setSheet'); renderAll(); renderPhotoDraft(); });
     $('setSave').addEventListener('click', function () {
       collectSettings(); saveSettings(); state.chartCache = {};
-      closeSheet('setMask', 'setSheet'); renderAll(); toast('저장했다');
+      closeSheet('setMask', 'setSheet'); renderAll(); renderPhotoDraft(); toast('저장했다');
     });
     $('setModeSeg').querySelectorAll('button').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -13412,6 +13736,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
         $('setKey').value = state.settings.keys[state.settings.mode] || '';
         $('setModel').value = state.settings.models[state.settings.mode] || (MODELS[state.settings.mode] || [])[0] || '';
         $('baseUrlField').hidden = state.settings.mode !== 'custom';
+        renderPhotoDraft();
       });
     });
     $('setKeyShow').addEventListener('click', function () {
@@ -13475,6 +13800,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
       // 인덱스DB 백업도 함께 지운다. 지우기가 끝날 때까지 새로고침을 미루고,
       // 혹시 DB가 지워지지 않아도 지우기 시각을 남겨 옛 백업이 복원되지 않게 한다.
       markChatsCleared();
+      photoDraft = []; renderPhotoDraft();
       dropChatBackup(function () { location.reload(); });
     });
 
@@ -13517,6 +13843,29 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMessage(input.value); }
     });
     $('btnSend').addEventListener('click', function () { sendMessage($('input').value); });
+
+    // 사진 첨부: 아이폰은 이 버튼으로 앨범·카메라 선택지를 연다.
+    $('btnPhoto').addEventListener('click', function () {
+      if (state.streaming) { toast('답변 오는 중이야. 끝나고 붙여.'); return; }
+      $('photoInput').click();
+    });
+    $('photoInput').addEventListener('change', function () {
+      // FileList는 input.value를 비우면 같이 비워지므로, 먼저 배열로 복사해 둔다(같은 사진을 다시 고를 수 있게).
+      var files = Array.prototype.slice.call(this.files || []);
+      this.value = '';
+      addPhotoFiles(files);
+    });
+    $('pdList').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-pdx]') : null;
+      if (!b) return;
+      e.preventDefault();
+      var i = parseInt(b.getAttribute('data-pdx'), 10);
+      if (i >= 0 && i < photoDraft.length) { photoDraft.splice(i, 1); renderPhotoDraft(); }
+    });
+    $('photoView').addEventListener('click', closePhotoView);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && $('photoView').classList.contains('on')) closePhotoView();
+    });
 
     $('actCopy').addEventListener('click', function () {
       if (!messagesOf().length) { toast('상담 기록이 아직 없다'); return; }

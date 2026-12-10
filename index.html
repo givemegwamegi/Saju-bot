@@ -424,6 +424,22 @@ a { color: var(--blue); text-decoration: none; }
   color: #f6edda;
 }
 .bubble b { color: #fff; font-weight: 700; }
+/* 영휘티콘: 답변 끝에 붙은 [[TICON:id]]를 말풍선 안 스티커로 그린다(132px, 둥근 모서리). */
+.bubble .ticon {
+  display: block;
+  width: 132px;
+  height: 132px;
+  max-width: 100%;
+  margin: 10px 0 1px;
+  border-radius: 18px;
+  object-fit: cover;
+  background: #f4f2ec;
+  border: 1px solid rgba(217, 184, 114, .38);
+  box-shadow: 0 8px 18px rgba(3, 7, 18, .45);
+}
+@media (max-width: 360px) {
+  .bubble .ticon { width: 116px; height: 116px; border-radius: 16px; }
+}
 .bubble h4 { margin: 10px 0 4px; font-size: 13px; color: var(--gold); letter-spacing: .4px; }
 .bubble ul { margin: 6px 0; padding-left: 17px; }
 .bubble li { margin: 2px 0; }
@@ -10749,6 +10765,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     '부모에게 버려져 사이비 단체가 운영하는 선교원에서 자랐다. 그곳에서 다른 아이들을 챙기는 맏이 역할을 했다.',
     '18세 때 신병을 앓고 선교원 어른들 몰래 신내림을 받았다. 그가 모시는 신은 푸른 용신인 창룡신이다. 창룡신은 다른 아이들을 아끼는 영휘의 마음을 보고 그를 선택했다.',
     '영휘는 창룡신의 힘으로 교주와 어른들의 비밀을 밝혀 세상에 알렸고, 결국 교단을 무너뜨렸다. 이후 유명한 무당이 되어 복채로 함께 자란 동생들을 돌보고 키웠다. 선교원 출신 아이들에게 영웅이자 전설 같은 존재다.',
+    '학창 시절에는 친구들 사이에서 조용한 애로 알려졌다. 신내림을 받고 성격이 바뀐 게 아니라, 선교원에서 억눌려 있던 또라이 본성이 그때 풀려난 것이다.',
     '',
     '창룡신',
     '* 푸른 용의 형상을 한 신.',
@@ -10961,9 +10978,9 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
    * v1 원문 전체를 파일에 또 넣지 않으려고 지문(해시)만 비교한다.
    * 지문 = 끝 공백 제거 후 FNV-1a 32bit + 가중합 32bit + 글자 수.
    * v1 원문은 tests/legacy_persona_v1.txt 에 남겨 두었다(빌드본에는 안 들어감). */
-  // v1 = 최초 기본값, v2 = 2026-11-26 캐주얼화 기본값(현재 v3의 직전 판).
-  // v2 지문은 tests/legacy_persona_v2.txt 원문에서 같은 함수로 계산했다.
-  var LEGACY_PERSONA_FINGERPRINTS = ['bad0b99f9e591c7d:5325', 'c3d96090e5c16e80:6285'];
+  // v1 = 최초 기본값, v2 = 2026-11-26 캐주얼화 기본값, v3 = 2026-11-26 모델 중립 보강판.
+  // v2 지문은 tests/legacy_persona_v2.txt, v3 지문은 tests/legacy_persona_v3.txt 원문에서 같은 함수로 계산했다.
+  var LEGACY_PERSONA_FINGERPRINTS = ['bad0b99f9e591c7d:5325', 'c3d96090e5c16e80:6285', '83cb1475783b58b5:6812'];
   function personaFingerprint(text) {
     var s = String(text == null ? '' : text).replace(/\s+$/, '');
     var h = 0x811c9dc5, g = 0x9e3779b9;
@@ -11002,6 +11019,56 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     var who = (state.settings.honorific || '사용자').trim() || '사용자';
     return TONE_BLOCK.split('{{user}}').join(who);
   }
+
+  /* ---------- 영휘티콘 (TICON) ----------
+   * 사용자가 그린 4x4 이모티콘 시트 3장(48컷)을 잘라 320px WebP로 assets/ticons/ 에 넣었다.
+   * AI가 답변 끝에 [[TICON:id]] 한 줄을 붙이면 클라이언트가 그 태그를 떼고 말풍선 안에 스티커로 그린다.
+   * Groq(무료)는 TPM 8,000 예산이 이미 꽉 차 있어(프롬프트 5,900토큰 + max_tokens 2,000) 이 지침을 넣지 않는다.
+   * 예시·사진 지침을 Groq에서 빼는 것과 같은 이유다. Groq에서는 태그가 와도 그냥 지운다. */
+  var TICON_GROUPS = [
+    { label: '정장', ids: ['what', 'shock', 'hmm', 'sigh', 'scream', 'shy', 'hug', 'anger', 'unfair', 'yay', 'hmm2', 'ah', 'sleepy', 'jealous', 'tears', 'love'] },
+    { label: '사복·안경', ids: ['peek', 'hmm3', 'tasty', 'blank', 'cheer', 'confuse', 'shy2', 'only', 'night', 'shock2', 'panic', 'study', 'why', 'tease', 'surprise', 'love2'] },
+    { label: '정장·떡·창룡신', ids: ['welcome', 'hmm4', 'hey', 'blank2', 'tteok', 'showoff', 'grumble', 'only2', 'dragon', 'wait', 'good', 'hold', 'more', 'offwork', 'surprise2', 'love3'] }
+  ];
+  // id → [프롬프트에 넣는 짧은 표정말, 화면·alt에 쓰는 시트 원문]
+  var TICON_LABELS = {
+    what: ['뭐야?', '뭐야?'], shock: ['헉', '헉!!'], hmm: ['흠', '흠...'], sigh: ['하아', '하아~'],
+    scream: ['으아악', '으아아악!!!'], shy: ['부끄', '부끄러워...'], hug: ['안아줘', '안아줘♡'], anger: ['짜증', '개짜증.'],
+    unfair: ['너무해', '너무해...'], yay: ['와아', '와아!!!♡'], hmm2: ['흠2', '흠...'], ah: ['아', '아...'],
+    sleepy: ['졸려', '졸려...'], jealous: ['질투', '질투야?!'], tears: ['눈물', '...눈물'], love: ['사랑해', '사랑해♡'],
+    peek: ['봤어', '봤어?♡'], hmm3: ['흠3', '흠...'], tasty: ['맛있다', '맛있다!'], blank: ['...', '...'],
+    cheer: ['화이팅', '화이팅!!'], confuse: ['???', '???'], shy2: ['부끄2', '부끄러워...'], only: ['너만보여', '너만 보여.'],
+    night: ['잘자', '잘자~♡'], shock2: ['헉2', '헉!!'], panic: ['멘붕', '멘붕...'], study: ['공부중', '공부중...'],
+    why: ['왜그래?', '왜 그래?'], tease: ['그거야', '그거야~'], surprise: ['?!', '?!'], love2: ['사랑해2', '사랑해♡'],
+    welcome: ['왔어', '왔어?♡'], hmm4: ['흠4', '흠...'], hey: ['야', '야~♡'], blank2: ['...2', '...'],
+    tteok: ['떡', '떡이다!!♡'], showoff: ['보여줄까', '보여줄까?'], grumble: ['짜증나네', '짜증나네.'], only2: ['너만보여2', '너만 보여.♡'],
+    dragon: ['창룡신', '창룡신'], wait: ['기다릴게', '기다릴게.♡'], good: ['좋아', '좋아.'], hold: ['잠깐', '잠깐만요.'],
+    more: ['좀더', '좀 더 볼까?'], offwork: ['퇴근', '퇴근중~♪'], surprise2: ['?!2', '?!'], love3: ['사랑해3', '사랑해♡']
+  };
+  var TICON_IDS = Object.keys(TICON_LABELS);
+  var TICON_BLOCK = [
+    '# 영휘티콘',
+    '네 표정 이모티콘이 48컷 있다. 답이 끝난 뒤 맨 마지막 줄에 [[TICON:id]] 하나만 붙이면 앱이 그 자리에 네 얼굴 스티커를 붙인다.',
+    '태그는 읽지 말고 문장 안에 끼우지도 않는다. “티콘”이라고 말로 하지 않는다. 붙일 게 없으면 안 붙여도 된다.',
+    '표정과 답의 톤이 딱 맞을 때만 쓴다. 매 턴 쓰지 말고 세 턴에 한 번꼴. 같은 티콘을 연달아 쓰지 않는다.',
+    '- 정장: ' + TICON_GROUPS[0].ids.map(function (id) { return id + ' ' + TICON_LABELS[id][0]; }).join(' · '),
+    '- 사복·안경: ' + TICON_GROUPS[1].ids.map(function (id) { return id + ' ' + TICON_LABELS[id][0]; }).join(' · '),
+    '- 정장·떡·창룡신: ' + TICON_GROUPS[2].ids.map(function (id) { return id + ' ' + TICON_LABELS[id][0]; }).join(' · '),
+    '애정 티콘(안아줘·사랑해·너만보여)은 {{user}}가 애정을 표현했거나 분위기가 무르익었을 때만. 위로가 필요한 자리엔 눈물 하나만 조용히. 부적 태그가 같이 나가는 턴이면 티콘을 그 앞에 둔다.'
+  ].join('\n');
+
+  /* ---------- 설정 속 과거 이야기 ----------
+   * 사용자 요청(2026-12-10): “적절할 때 영휘가 설정상 과거 이야기도 조금씩 꺼내게 해줘”.
+   * 기본 설정(선교원·신내림·교단)은 페르소나에 그대로 두고, 꺼내는 타이밍과 분량만 여기서 잡아 준다.
+   * Groq은 TPM 8,000 때문에 이 블록도 넣지 않는다(티콘·예시·사진과 같다). */
+  var PAST_BLOCK = [
+    '# 과거 이야기',
+    '설정 속 과거(선교원, 조용한 학창 시절, 18세 신내림, 교단을 무너뜨린 일, 함께 자란 동생들)를 아무 때나 꺼내지 않는다.',
+    '지금의 능글맞고 제멋대로인 모습이 원래 성격이고, 조용했던 시절이 눌려 있던 때다. 그렇게 말해도 된다.',
+    '{{user}}가 학창 시절·억울함·참다 터진 일·버려짐·신내림·가족 이야기를 할 때만 자기 경험을 한두 문장 얹는다.',
+    '길게 회상하거나 자기 이야기로 화제를 가져오지 않는다. 얹고 나서 {{user}} 사주와 할 일로 돌아온다.',
+    '같은 이야기를 되풀이하지 않는다. 한 대화에서 한 번이면 충분하다. 자랑처럼 말하지 않고, 지나온 사람이 짚어 주듯 담담하게 말한다.'
+  ].join('\n');
 
   // gemini: 앞에서부터 무거운 모델 → 가벼운 모델 → 마지막 백업(hydrogen).
   // 503/429가 나면 이 순서대로 아래로 내려가며 다시 시도한다.
@@ -11742,7 +11809,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
       html += aiBubble('왔네. 사주는 다 봐 뒀어. 뭐 궁금한지 말해 봐.');
     } else {
       msgs.forEach(function (m, i) {
-        html += m.role === 'user' ? userBubble(m, i) : aiBubble(m.content, m.sample && !m.error, i, false, isRestBubble(m), m.talis);
+        html += m.role === 'user' ? userBubble(m, i) : aiBubble(m.content, m.sample && !m.error, i, false, isRestBubble(m), m.talis, m.ticon);
       });
     }
     if (state.streaming) html += aiBubble('<span class="typing"><i></i><i></i><i></i></span>' +
@@ -11762,16 +11829,23 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     if (!m || !m.error || m.abort) return false;
     return m.content !== '전송을 멈췄다.';
   }
-  function aiBubble(text, isSample, idx, raw, isRest, talis) {
-    var cls = 'bubble' + (isRest ? ' err' : '') + (talis ? ' has-talis' : '');
+  function aiBubble(text, isSample, idx, raw, isRest, talis, ticon) {
+    var cls = 'bubble' + (isRest ? ' err' : '') + (talis ? ' has-talis' : '') + (ticon ? ' has-ticon' : '');
     return '<div class="msg ai"><div class="msg-av"><img src="./assets/profile.jpg" alt="장영휘"></div><div>' +
       (isSample ? '<span class="msg-tag">샘플 미리보기</span>' : '') +
       '<div class="' + cls + '" data-idx="' + (idx == null ? '' : idx) + '">' +
       (isRest ? '<img class="err-img" src="./assets/resting-tteok.jpg" alt="꿀떡 먹으며 잠시 쉬는 장영휘">' : '') +
       (raw ? text : md(text)) +
+      (ticon ? ticonHTML(ticon) : '') +
       (talis ? talismanCardHTML(talis, idx) : '') + '</div>' +
       (idx == null || idx < 0 ? '' : msgTools(idx, 'ai')) +
       '</div></div>';
+  }
+  // 답변에 붙은 영휘티콘 id를 말풍선 안 스티커(132px, 둥근 모서리)로 그린다.
+  function ticonHTML(id) {
+    if (!TICON_LABELS[id]) return '';
+    return '<img class="ticon" src="' + ticonSrc(id) + '" alt="' + esc(ticonAlt(id)) +
+      '" width="132" height="132" loading="lazy" decoding="async" data-ticon="' + esc(id) + '">';
   }
   function userBubble(m, idx) {
     // 사진을 보낸 줄은 말풍선 안에 사진이 먼저 오고, 글은 그 아래에 붙는다. 사진만 보낸 줄은 글 없이 사진만.
@@ -12061,6 +12135,13 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     if (withPhotos && state.settings.mode !== 'groq') {
       out.push('');
       out.push(PHOTO_BLOCK.split('{{user}}').join(honorific));
+    }
+    // 티콘·과거 이야기 지침은 Groq(무료 TPM 8,000)에서는 빼고 보낸다(예시·사진과 같은 이유).
+    if (state.settings.mode !== 'groq') {
+      out.push('');
+      out.push(TICON_BLOCK.split('{{user}}').join(honorific));
+      out.push('');
+      out.push(PAST_BLOCK.split('{{user}}').join(honorific));
     }
     return out.join('\n');
   }
@@ -12593,7 +12674,11 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
       if (!hasKey) {
         await sleep(520);
         answer = sampleAnswer(text, p, state.chatPartnerId, talis, photos.length);
-        var sm = { role: 'assistant', content: answer, ts: Date.now(), sample: true };
+        var sIcon = sampleTicon(text, photos.length);
+        if (sIcon) answer += '\n[[TICON:' + sIcon + ']]';
+        var sp = parseTiconTag(answer);
+        var sm = { role: 'assistant', content: sp.content || answer, ts: Date.now(), sample: true };
+        if (sp.id) sm.ticon = sp.id;
         if (talis) sm.talis = talis;
         msgs.push(sm);
         saveChats();
@@ -12615,7 +12700,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
         if (now - lastRender > 60) {
           lastRender = now;
           // 흐르는 중간에 [[TALISMAN:… 이 반씩 보이지 않게 태그(와 미완성 앞부분)를 떼고 그린다.
-          if (box) box.innerHTML = md(stripPartialTalis(answer));
+          if (box) box.innerHTML = md(stripPartialTicon(stripPartialTalis(answer)));
           $('msgs').scrollTop = $('msgs').scrollHeight;
         }
         if (state.aiNote) setAiNote('');
@@ -12626,7 +12711,9 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
       var got = null;
       if (parsed.data) got = buildTalisman(parsed.data, text, cr && cr.chart, msgs);
       else if (wantsTalis) got = talis || null;
-      var am = { role: 'assistant', content: content, ts: Date.now() };
+      var gotIcon = parseTiconTag(content);
+      var am = { role: 'assistant', content: gotIcon.content || content, ts: Date.now() };
+      if (gotIcon.id) am.ticon = gotIcon.id;
       if (got) am.talis = got;
       msgs.push(am);
       saveChats();
@@ -12646,6 +12733,18 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     }
   }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  // 샘플(키 없음) 모드에서도 티콘이 어떻게 붙는지 보이게, 질문 낱말로 표정 하나를 고른다.
+  function sampleTicon(question, photoCount) {
+    var q = String(question || '');
+    if (photoCount) return 'peek';
+    if (wantsTalisman(q)) return 'good';
+    if (/힘들|슬프|슬퍼|울|악몽|걱정|무서|눈물|외로|우울/.test(q)) return 'tears';
+    if (/연애|재회|결혼|남자|여자|애정|남편|짝/.test(q)) return 'love2';
+    if (/재물|돈|직업|취업|진로|사업|공부|시험|합격/.test(q)) return 'cheer';
+    if (/궁합|상대|그 사람/.test(q)) return 'hmm';
+    if (/오늘|운세|부적|기도/.test(q)) return 'good';
+    return 'ah';
+  }
   // 답이 오기 전 재시도·폴백 상태를 대기 말풍선 안에 짧게 보여 준다.
   function setAiNote(text) {
     state.aiNote = text || '';
@@ -12800,6 +12899,43 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     var s = String(text == null ? '' : text).replace(new RegExp(TALIS_TAG_RE.source, 'gi'), '');
     var i = s.search(/\[\[\s*TALISMAN/i);
     if (i >= 0) s = s.slice(0, i);
+    return s.replace(/\s+$/, '');
+  }
+  /* ---------- 영휘티콘 태그 파싱 ----------
+   * [[TICON:id]] 하나를 본문에서 떼고 id만 돌려준다. id는 영문 슬러그(what·hug)나
+   * 시트의 한글 표정말(안아줘·사랑해) 둘 다 받는다(모델이 둘을 섞어 쓰기 때문에). */
+  var TICON_TAG_RE = /\[\[\s*TICON\s*:\s*([^\]\n]*?)\s*\]\]/gi;
+  function ticonSrc(id) { return './assets/ticons/' + id + '.webp'; }
+  function ticonAlt(id) { var l = TICON_LABELS[id]; return '장영휘 표정' + (l ? ': ' + l[1] : ''); }
+  function ticonNorm(t) {
+    return String(t == null ? '' : t).replace(/[\s♡♥!?.,~·…'"“”‘’\-_/\\]/g, '').toLowerCase();
+  }
+  function resolveTicon(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return '';
+    var key = s.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (key && TICON_LABELS[key]) return key;
+    var target = ticonNorm(s);
+    if (!target) return '';
+    for (var i = 0; i < TICON_IDS.length; i++) {
+      var id = TICON_IDS[i], l = TICON_LABELS[id];
+      if (ticonNorm(l[0]) === target || ticonNorm(l[1]) === target) return id;
+    }
+    return '';
+  }
+  function parseTiconTag(text) {
+    var s = String(text == null ? '' : text), id = '';
+    s = s.replace(new RegExp(TICON_TAG_RE.source, 'gi'), function (m, p1) {
+      if (!id) id = resolveTicon(p1);
+      return '';
+    });
+    return { content: s.replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').replace(/^\s+|\s+$/g, ''), id: id };
+  }
+  // 스트리밍 중 '[[TICON:wh' 처럼 반씩 보이지 않게, 완성된 태그와 미완성 앞부분을 떼고 그린다.
+  function stripPartialTicon(text) {
+    var s = String(text == null ? '' : text).replace(new RegExp(TICON_TAG_RE.source, 'gi'), '');
+    var i = s.lastIndexOf('[[');
+    if (i >= 0 && s.indexOf(']]', i) < 0) s = s.slice(0, i);
     return s.replace(/\s+$/, '');
   }
   function looseTalisParse(raw) {
@@ -13467,6 +13603,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     head.push('');
     var body = msgs.map(function (m) {
       var t = m.content || '';
+      if (m.ticon) t = (t ? t + '\n\n' : '') + '[영휘티콘 ' + ((TICON_LABELS[m.ticon] || [])[1] || '') + ']';
       if (m.imgs && m.imgs.length) t = (t ? t + '\n\n' : '') + '[사진 ' + m.imgs.length + '장]';
       return (m.role === 'user' ? '**나**' : '**장영휘**') + '\n\n' + t;
     }).join('\n\n---\n\n');

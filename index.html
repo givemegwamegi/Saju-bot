@@ -11545,7 +11545,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
       return;
     }
     var c = r.chart;
-    var today = SajuEngine.todayInfo(new Date());
+    var today = kstToday();
     var html = '';
 
     /* --- 원국 카드 --- */
@@ -12068,19 +12068,61 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     '5. “사진을 보니” 같은 예고로 시작하지 않는다. 첫 문장에서 바로 반응한다. 말투·서식 금지 규칙은 그대로다.'
   ].join('\n');
 
+  /* 지금 시각을 한국 표준시(KST, Asia/Seoul)로 잡는다.
+   * 이 앱의 만세력·절입 판정이 KST 기준이라 '오늘'도 KST로 맞춘다.
+   * Intl 시간대를 못 쓰는 브라우저는 기기 시각으로 대신한다(한국에 있으면 같은 값). */
+  function kstNowParts(now) {
+    now = now || new Date();
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    try {
+      var parts = {};
+      new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Seoul', hour12: false,
+        year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+      }).formatToParts(now).forEach(function (p) { parts[p.type] = p.value; });
+      var hour = parseInt(parts.hour, 10) % 24; // 브라우저에 따라 자정을 24로 준다
+      return {
+        y: parseInt(parts.year, 10), m: parseInt(parts.month, 10), d: parseInt(parts.day, 10),
+        hour: hour, hh: pad(hour), mm: parts.minute
+      };
+    } catch (e) {
+      return {
+        y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate(),
+        hour: now.getHours(), hh: pad(now.getHours()), mm: pad(now.getMinutes())
+      };
+    }
+  }
+  /* KST 기준 오늘 날짜의 일진(기기 시간대가 달라도 한국 날짜로 본다). */
+  function kstToday() {
+    var t = kstNowParts();
+    return SajuEngine.todayInfo(new Date(t.y, t.m - 1, t.d));
+  }
+  /* 시각을 때로 옮긴다 — 모델이 대낮을 밤으로 착각하지 않게. */
+  function kstTimeOfDay(hour) {
+    if (hour <= 5) return '새벽';
+    if (hour <= 8) return '아침';
+    if (hour <= 11) return '오전';
+    if (hour <= 13) return '점심';
+    if (hour <= 17) return '오후';
+    if (hour <= 20) return '저녁';
+    return '밤';
+  }
+
   function buildSystemPrompt(profile, partnerId, withTalisman, withPhotos) {
     var r = chartOf(profile);
     if (!r || r.error) return null;
     var c = r.chart;
-    var today = SajuEngine.todayInfo(new Date());
-    var yi = SajuEngine.yearInfo(new Date().getFullYear());
-    var ni = SajuEngine.yearInfo(new Date().getFullYear() + 1);
+    var kst = kstNowParts();
+    var today = SajuEngine.todayInfo(new Date(kst.y, kst.m - 1, kst.d));
+    var yi = SajuEngine.yearInfo(kst.y);
+    var ni = SajuEngine.yearInfo(kst.y + 1);
     var honorific = (state.settings.honorific || '사용자').trim();
     var persona = (state.settings.persona || DEFAULT_PERSONA).split('{{user}}').join(honorific);
 
     var data = [];
     data.push(SajuEngine.chartSummaryText(c, profile.name || honorific));
-    data.push('오늘 ' + today.dateText + '(' + today.weekday + ') 일진 ' + today.ganji +
+    data.push('오늘 ' + today.dateText + '(' + today.weekday + ') 현재 시각 ' + kst.hh + ':' + kst.mm +
+      '(' + kstTimeOfDay(kst.hour) + '·KST) 일진 ' + today.ganji +
       '(' + SajuEngine.sipsin(c.dayGan, today.gan) + ') · 세운 ' + yi.year + ' ' + yi.ganji +
       '(' + SajuEngine.sipsin(c.dayGan, yi.gan) + ') · 월건 ' + today.monthGanji +
       ' · 내년 ' + ni.year + ' ' + ni.ganji + '(' + SajuEngine.sipsin(c.dayGan, ni.gan) + ')');
@@ -12122,6 +12164,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     out.push('6. 용신은 억부(일간 강약)와 조후(월령 한·난·조·습)를 나눠 보고 격국·합충으로 검증한 뒤 종합해 정한다.');
     out.push('7. 앞서 추천한 색·개운법이 어긋나면 변명 말고 “그때 잘못 짚었다”고 인정하고 바로잡는다.');
     out.push('8. 판단 과정은 나열하지 말고 결론과 근거만 말한다. 서식·행동 지문·이모지 금지, 반말.');
+    out.push('9. 위 시각(KST)·때를 지켜라. 대낮 “자러 가”, 새벽 “좋은 아침” 금지.');
     // 부적을 청한 턴에서만 붙인다(평소 상담 프롬프트 길이, 특히 Groq TPM 8,000 예산을 건드리지 않으려고).
     if (withTalisman) {
       out.push('');
@@ -12857,7 +12900,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
   function rotateTheme(msgs) {
     var seed = 0;
     try {
-      var gz = SajuEngine.todayInfo(new Date()).ganji;
+      var gz = kstToday().ganji;
       for (var i = 0; i < gz.length; i++) seed += gz.charCodeAt(i);
     } catch (e) { seed = new Date().getDate(); }
     return TALISMAN_ORDER[(seed + countTalismans(msgs)) % TALISMAN_ORDER.length];
@@ -13450,7 +13493,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = SajuEngi
     var lines = [];
     var dm = c.dayGan, dme = c.dayGanElem;
     var sipsinTop = topSipsin(c);
-    var today = SajuEngine.todayInfo(new Date());
+    var today = kstToday();
 
     // 사진은 샘플 모드에서 실제로 볼 수 없다. 사진을 못 봤다는 사실을 숨기지 않고 영휘 말투로 짚는다.
     if (photoCount) {
